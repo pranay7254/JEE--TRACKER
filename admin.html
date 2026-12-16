@@ -349,7 +349,6 @@
                     <select id="fbStudent" onchange="renderMemberFeedbackTracker()" required>
                         <option value="Pranjal">Pranjal</option>
                         <option value="Abhigyan">Abhigyan</option>
-                        <option value="Aayush">Aayush</option>
                         <option value="Pranay">Pranay</option>
                     </select>
                 </div>
@@ -651,7 +650,7 @@
         if (adminFeedbackCard) adminFeedbackCard.style.display = "none";
         
         const storedUser = sessionStorage.getItem("jee_authenticated_user");
-        if (storedUser && document.getElementById("fbStudent")) {
+        if (storedUser && storedUser !== "Aayush" && document.getElementById("fbStudent")) {
             document.getElementById("fbStudent").value = storedUser;
         }
     }
@@ -708,7 +707,6 @@
         if (text.includes("pranay")) targetUser = "Pranay";
         else if (text.includes("abhigyan")) targetUser = "Abhigyan";
         else if (text.includes("pranjal")) targetUser = "Pranjal";
-        else if (text.includes("aayush")) targetUser = "Aayush";
         const isGroupCompare = text.includes("all") || text.includes("everyone") || text.includes("sabka") || text.includes("compare") || text.includes("leaderboard");
 
         // 2. Detect Specific Subject (if mentioned)
@@ -803,8 +801,8 @@
 
         // --- INTENT C: GROUP COMPARISON TABLE ---
         if (isGroupCompare) {
-            let group = { "Pranay": 0, "Abhigyan": 0, "Pranjal": 0, "Aayush": 0 };
-            let groupQs = { "Pranay": 0, "Abhigyan": 0, "Pranjal": 0, "Aayush": 0 };
+            let group = { "Pranay": 0, "Abhigyan": 0, "Pranjal": 0 };
+            let groupQs = { "Pranay": 0, "Abhigyan": 0, "Pranjal": 0 };
 
             allLogsCache.forEach(l => {
                 if (!group.hasOwnProperty(l.student)) return;
@@ -949,7 +947,7 @@
         if (text.includes("reminder") || text.includes("telegram") || text.includes("bot")) {
             return {
                 isAutoResolved: true,
-                html: `Hello ${student}! Daily automated inactivity reminders are disabled. Only the Weekly Sunday Digest (9:00 PM IST) is active.`
+                html: `Hello ${student}! Daily automated inactivity reminders are disabled. Only the Weekly Sunday Digest (9:00 AM IST) is active.`
             };
         }
 
@@ -1128,12 +1126,6 @@
                 practicePhysics: 0, practiceChemistry: 0, practiceMath: 0,
                 revPhysics: 0, revChemistry: 0, revMath: 0,
                 theoryPhysics: 0, theoryChemistry: 0, theoryMath: 0
-            },
-            "Aayush": { 
-                pureSelf: 0, practice: 0, revision: 0, lectures: 0, mobile: 0, questions: 0, totalStudy: 0,
-                practicePhysics: 0, practiceChemistry: 0, practiceMath: 0,
-                revPhysics: 0, revChemistry: 0, revMath: 0,
-                theoryPhysics: 0, theoryChemistry: 0, theoryMath: 0
             }
         };
 
@@ -1168,49 +1160,41 @@
 
             allLogsCache.push({ student, hours, qs, act: rawAct, subject, dateObj });
 
-            totalQs += qs;
+            if (members[student]) {
+                totalQs += qs;
 
-            if (isMobile) {
-                totalMobile += hours;
-                if (members[student]) members[student].mobile += hours;
-            } else {
-                if (members[student]) {
+                if (isMobile) {
+                    totalMobile += hours;
+                    members[student].mobile += hours;
+                } else {
                     members[student].questions += qs;
-                }
 
-                if (isPractice) {
-                    totalPractice += hours;
-                    if (members[student]) {
+                    if (isPractice) {
+                        totalPractice += hours;
                         members[student].practice += hours;
                         members[student].totalStudy += hours;
 
                         if (subject === 'Physics') members[student].practicePhysics += hours;
                         else if (subject === 'Chemistry') members[student].practiceChemistry += hours;
                         else if (subject === 'Math' || subject === 'Mathematics') members[student].practiceMath += hours;
-                    }
-                } else if (isPureSelf) {
-                    totalPureSelf += hours;
-                    if (members[student]) {
+                    } else if (isPureSelf) {
+                        totalPureSelf += hours;
                         members[student].pureSelf += hours;
                         members[student].totalStudy += hours;
 
                         if (subject === 'Physics') members[student].theoryPhysics += hours;
                         else if (subject === 'Chemistry') members[student].theoryChemistry += hours;
                         else if (subject === 'Math' || subject === 'Mathematics') members[student].theoryMath += hours;
-                    }
-                } else if (isRevision) {
-                    totalRevision += hours;
-                    if (members[student]) {
+                    } else if (isRevision) {
+                        totalRevision += hours;
                         members[student].revision += hours;
                         members[student].totalStudy += hours;
 
                         if (subject === 'Physics') members[student].revPhysics += hours;
                         else if (subject === 'Chemistry') members[student].revChemistry += hours;
                         else if (subject === 'Math' || subject === 'Mathematics') members[student].revMath += hours;
-                    }
-                } else if (isLecture) {
-                    totalLectures += hours;
-                    if (members[student]) {
+                    } else if (isLecture) {
+                        totalLectures += hours;
                         members[student].lectures += hours;
                     }
                 }
@@ -1247,44 +1231,38 @@
         document.getElementById("statTotalPractice").innerText = totalPractice.toFixed(1) + " hrs";
         document.getElementById("statPracticeBreakdown").innerHTML = 
             `Pranay: <b>${members['Pranay'].practice.toFixed(1)}h</b> | ` +
-            `Abhigyan: <b>${members['Abhigyan'].practice.toFixed(1)}h</b><br>` +
-            `Pranjal: <b>${members['Pranjal'].practice.toFixed(1)}h</b> | ` +
-            `Aayush: <b>${members['Aayush'].practice.toFixed(1)}h</b>`;
+            `Abhigyan: <b>${members['Abhigyan'].practice.toFixed(1)}h</b> | ` +
+            `Pranjal: <b>${members['Pranjal'].practice.toFixed(1)}h</b>`;
 
         document.getElementById("statPureSelf").innerText = totalPureSelf.toFixed(1) + " hrs";
         document.getElementById("statPureSelfBreakdown").innerHTML = 
             `Pranay: <b>${members['Pranay'].pureSelf.toFixed(1)}h</b> | ` +
-            `Abhigyan: <b>${members['Abhigyan'].pureSelf.toFixed(1)}h</b><br>` +
-            `Pranjal: <b>${members['Pranjal'].pureSelf.toFixed(1)}h</b> | ` +
-            `Aayush: <b>${members['Aayush'].pureSelf.toFixed(1)}h</b>`;
+            `Abhigyan: <b>${members['Abhigyan'].pureSelf.toFixed(1)}h</b> | ` +
+            `Pranjal: <b>${members['Pranjal'].pureSelf.toFixed(1)}h</b>`;
 
         document.getElementById("statTotalRevision").innerText = totalRevision.toFixed(1) + " hrs";
         document.getElementById("statRevisionBreakdown").innerHTML = 
             `Pranay: <b>${members['Pranay'].revision.toFixed(1)}h</b> | ` +
-            `Abhigyan: <b>${members['Abhigyan'].revision.toFixed(1)}h</b><br>` +
-            `Pranjal: <b>${members['Pranjal'].revision.toFixed(1)}h</b> | ` +
-            `Aayush: <b>${members['Aayush'].revision.toFixed(1)}h</b>`;
+            `Abhigyan: <b>${members['Abhigyan'].revision.toFixed(1)}h</b> | ` +
+            `Pranjal: <b>${members['Pranjal'].revision.toFixed(1)}h</b>`;
 
         document.getElementById("statTotalLectures").innerText = totalLectures.toFixed(1) + " hrs";
         document.getElementById("statLectureBreakdown").innerHTML = 
             `Pranay: <b>${members['Pranay'].lectures.toFixed(1)}h</b> | ` +
-            `Abhigyan: <b>${members['Abhigyan'].lectures.toFixed(1)}h</b><br>` +
-            `Pranjal: <b>${members['Pranjal'].lectures.toFixed(1)}h</b> | ` +
-            `Aayush: <b>${members['Aayush'].lectures.toFixed(1)}h</b>`;
+            `Abhigyan: <b>${members['Abhigyan'].lectures.toFixed(1)}h</b> | ` +
+            `Pranjal: <b>${members['Pranjal'].lectures.toFixed(1)}h</b>`;
 
         document.getElementById("statTotalQuestions").innerText = totalQs + " Qs";
         document.getElementById("statQuestionsBreakdown").innerHTML = 
             `Pranay: <b>${members['Pranay'].questions} Qs</b> | ` +
-            `Abhigyan: <b>${members['Abhigyan'].questions} Qs</b><br>` +
-            `Pranjal: <b>${members['Pranjal'].questions} Qs</b> | ` +
-            `Aayush: <b>${members['Aayush'].questions} Qs</b>`;
+            `Abhigyan: <b>${members['Abhigyan'].questions} Qs</b> | ` +
+            `Pranjal: <b>${members['Pranjal'].questions} Qs</b>`;
 
         document.getElementById("statTotalMobile").innerText = totalMobile.toFixed(1) + " hrs";
         document.getElementById("statMobileBreakdown").innerHTML = 
             `Pranay: <b>${members['Pranay'].mobile.toFixed(1)}h</b> | ` +
-            `Abhigyan: <b>${members['Abhigyan'].mobile.toFixed(1)}h</b><br>` +
-            `Pranjal: <b>${members['Pranjal'].mobile.toFixed(1)}h</b> | ` +
-            `Aayush: <b>${members['Aayush'].mobile.toFixed(1)}h</b>`;
+            `Abhigyan: <b>${members['Abhigyan'].mobile.toFixed(1)}h</b> | ` +
+            `Pranjal: <b>${members['Pranjal'].mobile.toFixed(1)}h</b>`;
 
         // Populate Practice Breakdown Table
         const practiceTableBody = document.getElementById("practiceBreakdownTableBody");
@@ -1380,7 +1358,7 @@
             const row = document.createElement("tr");
             row.innerHTML = `
                 <td>${dateStr}</td>
-         <td><strong style="color:#2563eb;">${d.student}</strong></td>
+                <td><strong style="color:#2563eb;">${d.student}</strong></td>
                 <td>${d.testTitle}</td>
                 <td>${d.physics}</td>
                 <td>${d.chemistry}</td>
@@ -1409,8 +1387,7 @@
         let weeklyData = {
             "Pranay": { theory: 0, practice: 0, revision: 0, lectures: 0, qs: 0, mobile: 0 },
             "Abhigyan": { theory: 0, practice: 0, revision: 0, lectures: 0, qs: 0, mobile: 0 },
-            "Pranjal": { theory: 0, practice: 0, revision: 0, lectures: 0, qs: 0, mobile: 0 },
-            "Aayush": { theory: 0, practice: 0, revision: 0, lectures: 0, qs: 0, mobile: 0 }
+            "Pranjal": { theory: 0, practice: 0, revision: 0, lectures: 0, qs: 0, mobile: 0 }
         };
 
         allLogsCache.forEach(log => {
