@@ -3,740 +3,811 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JEE Trio - Daily Tracker</title>
+    <title>JEE Trio - Study & Progress Tracker</title>
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    
+
     <style>
         :root {
-            --bg-bright: #f0f4f8;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #e0f2fe 100%);
             --card-bg: #ffffff;
-            --accent-primary: #2563eb;
-            --accent-saffron: #ea580c;
-            --accent-green: #16a34a;
-            --accent-purple: #7e22ce;
-            --accent-edit: #d97706;
-            --accent-delete: #dc2626;
             --text-main: #0f172a;
             --text-muted: #64748b;
             --border-subtle: #e2e8f0;
+            --primary: #2563eb;
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body { 
-            font-family: system-ui, -apple-system, sans-serif; 
-            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #e0f2fe 100%);
-            background-attachment: fixed;
-            min-height: 100vh;
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
             color: var(--text-main);
-            padding: 3.5rem 1.5rem 2.5rem 1.5rem;
-            position: relative;
+            padding: 4.5rem 1.25rem 2rem 1.25rem;
+            min-height: 100vh;
         }
+        .container { max-width: 1180px; margin: 0 auto; }
 
-        .top-marquee-bar {
+        /* 1. FIXED TOP MOTIVATION RIBBON */
+        .motivation-ribbon {
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 38px;
-            background: #000000;
-            color: #fbbf24;
+            right: 0;
+            height: 44px;
+            background: linear-gradient(90deg, #090d16, #1e293b, #090d16);
+            color: #f8fafc;
             display: flex;
             align-items: center;
-            overflow: hidden;
-            z-index: 10000;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-            border-bottom: 2px solid #fbbf24;
-        }
-
-        .marquee-track {
-            display: flex;
-            width: 200%;
-            animation: moveLeftToRight 16s linear infinite;
-        }
-
-        .marquee-content {
-            display: flex;
-            gap: 2.5rem;
-            white-space: nowrap;
+            justify-content: center;
+            padding: 0 1rem;
             font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            z-index: 9000;
+            border-bottom: 2px solid #38bdf8;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+        .motivation-ribbon span {
+            color: #38bdf8;
+            margin-right: 6px;
+        }
+
+        /* Designed PIN Lock Screen & Admin Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 1rem;
+        }
+        .auth-box {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 2rem 1.75rem;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+            border: 1px solid #e2e8f0;
+            animation: popIn 0.25s ease;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .auth-box h2 {
+            font-size: 1.45rem;
             font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .auth-box p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+        .pin-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 8px;
+            text-align: center;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+        .pin-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+        }
+        .btn-auth-primary {
+            width: 100%;
+            padding: 11px;
+            background: linear-gradient(90deg, #2563eb, #0284c7);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-auth-primary:hover { opacity: 0.92; }
+        .btn-auth-secondary {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-auth-secondary:hover { background: #e2e8f0; }
+        .auth-error {
+            color: #dc2626;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 8px;
+            display: none;
         }
 
-        @keyframes moveLeftToRight {
-            0% { transform: translateX(-50%); }
-            100% { transform: translateX(0%); }
+        /* Top Header Bar */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 12px;
         }
-
-        .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
-        
-        header { text-align: center; margin: 1rem 0 1.25rem 0; }
-        h1 { 
-            font-size: 2.4rem; 
+        .brand-title h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
             background: linear-gradient(90deg, #ea580c, #2563eb, #16a34a);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            font-weight: 800;
         }
-
-        .header-top-bar {
-            display: flex;
-            justify-content: flex-end;
-            margin-bottom: 0.5rem;
-        }
-
-        .admin-nav-btn {
-            background: #ffffff;
-            border: 1px solid #ef4444;
-            color: #dc2626;
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.1);
-            transition: all 0.2s;
-        }
-        .admin-nav-btn:hover {
-            background: #dc2626;
-            color: #ffffff;
-        }
-
-        .user-status-bar {
-            text-align: center;
-            margin-bottom: 1.25rem;
-            font-size: 0.95rem;
+        .brand-title p {
+            font-size: 0.85rem;
             color: var(--text-muted);
         }
-
-        /* Presence Cards */
-        .presence-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 14px;
-            margin-bottom: 1.75rem;
-        }
-
-        .presence-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 10px 14px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-            position: relative;
-        }
-
-        .avatar-wrap {
-            position: relative;
-            width: 48px;
-            height: 48px;
-            flex-shrink: 0;
-        }
-
-        .student-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #2563eb;
-            background: #e2e8f0;
-        }
-
-        .presence-info {
-            display: flex;
-            flex-direction: column;
-            flex-grow: 1;
-        }
-
-        .presence-name {
-            font-weight: 700;
-            font-size: 0.95rem;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .streak-pill {
-            font-size: 0.72rem;
-            padding: 2px 7px;
-            border-radius: 12px;
-            background: #fff7ed;
-            color: #ea580c;
-            border: 1px solid #ffedd5;
-            font-weight: 800;
-        }
-
-        .pulse-dot {
-            width: 8px;
-            height: 8px;
-            background-color: #16a34a;
-            border-radius: 50%;
-            display: inline-block;
-            box-shadow: 0 0 6px #16a34a;
-            margin-right: 4px;
-        }
-
-        .presence-time {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* YouTube Resource Section */
-        .resources-card {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 1.25rem;
-            border: 1px solid var(--border-subtle);
-            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
-            margin-bottom: 1.75rem;
-        }
-
-        .yt-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 14px;
-            margin-top: 10px;
-        }
-
-        .yt-link-btn {
+        .header-actions {
             display: flex;
             align-items: center;
             gap: 10px;
-            background: #f8fafc;
+        }
+        .user-pill {
+            background: #ffffff;
             border: 1px solid #cbd5e1;
-            padding: 12px 14px;
-            border-radius: 10px;
-            text-decoration: none;
-            color: var(--text-main);
-            font-size: 0.92rem;
-            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .btn-admin {
+            background: #0f172a;
+            color: #38bdf8;
+            border: 1px solid #334155;
+            padding: 8px 16px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
             transition: all 0.2s;
         }
+        .btn-admin:hover { background: #1e293b; color: #ffffff; }
 
-        .yt-link-btn:hover {
-            border-color: #ef4444;
-            background: #fff5f5;
-            transform: translateY(-1px);
-        }
-
-        .yt-icon {
-            font-size: 1.3rem;
-            color: #ef4444;
-        }
-
-        /* Weekly Spotlight Leaderboard */
-        .weekly-board-card {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 1.25rem;
-            border: 1px solid var(--border-subtle);
-            margin-bottom: 1.75rem;
-            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
-        }
-
-        .weekly-grid {
+        /* 2. ULTRA-CLEAN TRIO CARDS: ONLY PHOTO, NAME, HOURS & LAST SEEN */
+        .trio-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 12px;
-            margin-top: 10px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 1.25rem;
         }
-
-        .weekly-col {
-            background: #f8fafc;
+        @media (max-width: 850px) {
+            .trio-grid { grid-template-columns: 1fr; }
+        }
+        .member-card {
+            background: var(--card-bg);
             border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 12px;
+            border-radius: 16px;
+            padding: 1.25rem 1.35rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.2s;
         }
-
-        .weekly-col h4 {
-            font-size: 0.8rem;
+        .member-card:hover { transform: translateY(-2px); }
+        .member-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .member-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2.5px solid #cbd5e1;
+            background: #e2e8f0;
+            flex-shrink: 0;
+        }
+        .member-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+        .last-seen {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        .member-hours-box {
+            text-align: right;
+            background: #f8fafc;
+            padding: 8px 14px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+        .member-hours-box span {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
-            margin-bottom: 6px;
         }
-
-        .weekly-col .lead-name {
-            font-size: 1.1rem;
+        .member-hours-box strong {
+            font-size: 1.35rem;
             font-weight: 800;
-            color: var(--text-main);
         }
 
-        .weekly-col .lead-stat {
-            font-size: 0.8rem;
-            color: #16a34a;
+        /* 3. WEEKLY SPOTLIGHT (MON - SUN) CARD */
+        .spotlight-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+        .spotlight-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .spotlight-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        @media (max-width: 780px) {
+            .spotlight-grid { grid-template-columns: 1fr; }
+        }
+        .spot-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+        .spot-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 4px;
+        }
+        .spot-winner {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .spot-metric {
+            font-size: 0.82rem;
             font-weight: 700;
             margin-top: 2px;
         }
 
-        /* Built-in Study Stopwatch */
-        .stopwatch-box {
-            background: #0f172a;
-            color: #f8fafc;
-            border-radius: 14px;
-            padding: 14px 18px;
+        /* BENTO ROW 2: Two Equal Forms */
+        .forms-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 16px;
             margin-bottom: 1.5rem;
+        }
+        @media (max-width: 880px) {
+            .forms-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.4rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+        .card h2 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            border: 1px solid #1e293b;
-        }
-
-        .stopwatch-time {
-            font-family: monospace;
-            font-size: 1.6rem;
-            font-weight: 800;
-            color: #38bdf8;
-            letter-spacing: 2px;
-        }
-
-        .stopwatch-controls {
-            display: flex;
             gap: 8px;
         }
-
-        .sw-btn {
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 0.8rem;
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 520px) {
+            .form-row, .form-row-3 { grid-template-columns: 1fr; }
+        }
+        label {
+            display: block;
+            font-size: 0.76rem;
             font-weight: 700;
-            cursor: pointer;
+            color: var(--text-muted);
+            margin-bottom: 4px;
         }
-
-        .sw-btn-start { background: #16a34a; color: white; }
-        .sw-btn-stop { background: #dc2626; color: white; }
-        .sw-btn-fill { background: #2563eb; color: white; }
-        .sw-btn-reset { background: #475569; color: white; }
-
-        .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 1.75rem; }
-        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-
-        .card { 
-            background: var(--card-bg); 
-            border-radius: 14px; 
-            padding: 1.5rem; 
-            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05); 
-            height: fit-content;
-            border: 1px solid var(--border-subtle);
-            margin-bottom: 1.5rem;
+        input, select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            background: #f8fafc;
+            color: var(--text-main);
         }
-
-        h2 { font-size: 1.2rem; margin-bottom: 1rem; color: var(--text-main); font-weight: 700; }
-        
-        .form-group { margin-bottom: 1.15rem; }
-        label { display: block; margin-bottom: 0.4rem; font-size: 0.88rem; color: var(--text-muted); font-weight: 600; }
-        select, input {
-            width: 100%; padding: 0.75rem; border-radius: 8px;
-            border: 1px solid #cbd5e1; background: #f8fafc; color: var(--text-main);
-            font-size: 0.95rem;
-        }
-        select:focus, input:focus {
+        input:focus, select:focus {
             outline: none;
-            border-color: var(--accent-primary);
+            border-color: #2563eb;
             background: #ffffff;
         }
-
-        button.btn-submit {
-            width: 100%; padding: 0.85rem; border-radius: 8px; border: none;
-            background: linear-gradient(90deg, #ea580c, #16a34a); color: white; font-size: 1rem;
-            font-weight: 700; cursor: pointer; transition: opacity 0.2s;
-            box-shadow: 0 4px 10px rgba(22, 163, 74, 0.2);
+        select:disabled {
+            background: #e2e8f0;
+            color: #334155;
+            font-weight: 700;
+            cursor: not-allowed;
         }
-        button.btn-submit:hover { opacity: 0.92; }
+        .btn-submit {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: opacity 0.2s;
+        }
+        .btn-submit:hover { opacity: 0.92; }
+        .btn-study { background: linear-gradient(90deg, #2563eb, #0284c7); color: white; }
+        .btn-mock { background: linear-gradient(90deg, #16a34a, #059669); color: white; }
 
-        /* Dark Feed Container */
-        .card.feed-card-dark {
+        /* 4. DARK CARD-STYLE GROUP UPDATE FEED & MOCK SCORES (LIKE PHOTO) */
+        .dark-feed-card {
             background: #090d16;
+            color: #f8fafc;
             border: 1px solid #1e293b;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
         }
-
-        .card.feed-card-dark h2 { color: #f8fafc; }
-
-        .filter-bar {
+        .feed-top-bar {
             display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.15rem;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .feed-heading {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .filter-pills {
+            display: flex;
+            align-items: center;
             gap: 8px;
-            margin-bottom: 1rem;
             flex-wrap: wrap;
         }
-
-        .filter-btn {
-            background: #1e293b;
-            color: #94a3b8;
+        .pill-btn {
             border: 1px solid #334155;
+            background: #1e293b;
+            color: #cbd5e1;
             padding: 6px 14px;
             border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: 0.82rem;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.2s;
         }
-
-        .filter-btn:hover {
-            color: #f8fafc;
-            background: #334155;
-        }
-
-        .filter-btn.active {
-            background: #2563eb;
-            color: #ffffff;
+        .pill-btn:hover { background: #334155; color: #ffffff; }
+        .pill-btn.active {
+            background: #3b82f6;
             border-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.45);
+        }
+        .pill-btn.mock-tab.active {
+            background: #16a34a;
+            border-color: #16a34a;
+            box-shadow: 0 0 12px rgba(22, 163, 74, 0.45);
         }
 
-        .feed-box { 
-            max-height: 600px; 
-            overflow-y: auto; 
-            padding-right: 0.5rem; 
+        /* Individual Feed Item Cards (Matching Photo Layout) */
+        .feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 550px;
+            overflow-y: auto;
+            padding-right: 4px;
         }
-
-        .log-item {
-            background: #111827; 
-            padding: 1.1rem; 
-            border-radius: 10px;
-            margin-bottom: 1rem; 
-            border-left: 4px solid var(--accent-saffron);
-            border-top: 1px solid #1f2937;
-            border-right: 1px solid #1f2937;
-            border-bottom: 1px solid #1f2937;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-        }
-
-        .log-item p.topic-title {
-            margin: 0.5rem 0; 
-            font-weight: 600; 
-            color: #f8fafc;
-        }
-
-        .log-item p.details-text { color: #94a3b8; font-size: 0.92rem; }
-
-        .log-meta { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            font-size: 0.82rem; 
-            color: #64748b; 
-            margin-top: 0.75rem;
-        }
-        
-        .action-btns { display: flex; gap: 6px; }
-        
-        .tag { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
-        .tag-p { background: #ffedd5; color: #ea580c; border: 1px solid #fdba74; }
-        .tag-c { background: #dcfce7; color: #16a34a; border: 1px solid #86efac; }
-        .tag-m { background: #e0f2fe; color: #0284c7; border: 1px solid #7dd3fc; }
-
-        .tag-activity { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; margin-left: 6px; }
-        .tag-mobile { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; margin-left: 6px; }
-        .tag-questions { background: #fef08a; color: #854d0e; border: 1px solid #facc15; margin-left: 6px; }
-
-        .btn-edit { background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-        .btn-delete { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-
-        .score-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
-        .score-table th, .score-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
-        .score-table th { background: #f8fafc; color: var(--text-muted); font-weight: 700; }
-
-        /* Sleek Modern PIN Modal */
-        #authLockOverlay {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(10, 15, 29, 0.85);
-            backdrop-filter: blur(12px);
-            z-index: 999999;
-            display: flex; align-items: center; justify-content: center;
-            padding: 20px;
-        }
-
-        .auth-card {
+        .feed-item-card {
             background: #111827;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 20px;
-            padding: 30px;
-            width: 100%; max-width: 360px;
-            text-align: center;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            transition: border-color 0.2s;
         }
-
-        .auth-pin-input {
-            width: 100%; letter-spacing: 12px; text-align: center;
-            font-size: 2rem; font-weight: 800; padding: 12px;
-            border-radius: 12px; border: 2px solid #334155;
-            background: #090d16; color: #38bdf8; outline: none;
-            margin: 15px 0;
+        .feed-item-card:hover { border-color: #374151; }
+        .feed-left {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
         }
+        .feed-user-hours {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #38bdf8;
+        }
+        .feed-topic-line {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .feed-details-line {
+            font-size: 0.84rem;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .feed-time-line {
+            font-size: 0.72rem;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+        .feed-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        .feed-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .f-badge {
+            padding: 4px 9px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .fb-phy { background: rgba(234, 88, 12, 0.2); color: #fb923c; border: 1px solid rgba(234, 88, 12, 0.35); }
+        .fb-chem { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid rgba(22, 163, 74, 0.35); }
+        .fb-math { background: rgba(2, 132, 199, 0.2); color: #38bdf8; border: 1px solid rgba(2, 132, 199, 0.35); }
+        .fb-mob { background: rgba(220, 38, 38, 0.2); color: #f87171; border: 1px solid rgba(220, 38, 38, 0.35); }
+        .fb-act { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; }
+        .fb-qs { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.35); }
+        .fb-score { background: rgba(22, 163, 74, 0.25); color: #4ade80; border: 1px solid rgba(22, 163, 74, 0.45); font-size: 0.82rem; }
 
-        .auth-pin-input:focus { border-color: #38bdf8; }
-
-        .auth-btn {
-            width: 100%; padding: 12px; border-radius: 10px;
-            border: none; background: linear-gradient(90deg, #ea580c, #2563eb); color: white;
-            font-weight: 700; cursor: pointer;
+        .btn-edit {
+            background-color: rgba(217, 119, 6, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(217, 119, 6, 0.4);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-delete {
+            background-color: rgba(220, 38, 38, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(220, 38, 38, 0.4);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
 
-<!-- Modern PIN Lock Screen Modal -->
-<div id="authLockOverlay">
-    <div class="auth-card" id="authCardBox">
-        <div style="font-size: 2rem; margin-bottom: 8px;">🔐</div>
-        <h3 style="color:#f8fafc;">JEE Trio Authentication</h3>
-        <p style="color:#94a3b8; font-size:0.85rem;">Enter your 4-digit PIN to access</p>
-        
-        <form onsubmit="handleCustomPinSubmit(event)">
-            <input type="password" id="customPinInput" class="auth-pin-input" maxlength="4" placeholder="••••" required autofocus>
-            <div id="authErrorDisplay" style="color:#f87171; font-size:0.8rem; margin-bottom:10px;"></div>
-            <button type="submit" class="auth-btn">Unlock Tracker ⚡</button>
+<!-- FIXED TOP MOTIVATION RIBBON -->
+<div class="motivation-ribbon">
+    <span>🔥 DAILY FOCUS:</span>
+    <div id="motivationQuoteText">"Every solved DPP today is one rank closer to IIT Bombay. Stay locked in!"</div>
+</div>
+
+<!-- 1. DESIGNED MEMBER PIN LOGIN SCREEN (No Guest Option) -->
+<div id="memberAuthModal" class="modal-overlay">
+    <div class="auth-box">
+        <div style="font-size:2.2rem; margin-bottom:8px;">🔐</div>
+        <h2>JEE Trio Member Access</h2>
+        <p>Enter your personal 4-digit PIN to unlock your study dashboard.</p>
+        <form onsubmit="verifyMemberPin(event)">
+            <input type="password" id="memberPinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" required autofocus>
+            <button type="submit" class="btn-auth-primary">Unlock Dashboard →</button>
         </form>
+        <div id="memberPinError" class="auth-error">❌ Invalid PIN! Only registered members allowed.</div>
     </div>
 </div>
 
-<!-- Top Marquee -->
-<div class="top-marquee-bar">
-    <div class="marquee-track">
-        <div class="marquee-content">
-            <span>✨ WELCOME TO JEE TARGET TRACKER</span>
-            <span>⚡ MISSION JEE 2028</span>
-            <span>🎯 FOCUS & REVISION HUB</span>
-            <span>🔥 CONSISTENCY BEATS TALENT</span>
-        </div>
-        <div class="marquee-content">
-            <span>✨ WELCOME TO JEE TARGET TRACKER</span>
-            <span>⚡ MISSION JEE 2028</span>
-            <span>🎯 FOCUS & REVISION HUB</span>
-            <span>🔥 CONSISTENCY BEATS TALENT</span>
+<!-- 2. DESIGNED ADMIN PANEL ACCESS MODAL -->
+<div id="adminAccessModal" class="modal-overlay" style="display:none;">
+    <div class="auth-box">
+        <div style="font-size:2.2rem; margin-bottom:8px;">🛠️</div>
+        <h2>Admin Panel Access</h2>
+        <p>Enter Master Password for full control, or open in View-Only Mode for Reflexya AI & Analytics.</p>
+        <form onsubmit="enterMasterAdmin(event)">
+            <input type="password" id="adminPassInput" class="pin-input" style="letter-spacing:2px; font-size:1.05rem;" placeholder="Master Password">
+            <button type="submit" class="btn-auth-primary">👑 Full Admin Access</button>
+        </form>
+        <button type="button" class="btn-auth-secondary" onclick="enterViewerAdmin()">👀 Open Normal (View-Only) Mode</button>
+        <div id="adminPassError" class="auth-error">❌ Incorrect Master Password!</div>
+        <div style="margin-top:10px;">
+            <span onclick="closeAdminModal()" style="font-size:0.78rem; color:#64748b; cursor:pointer; text-decoration:underline;">Cancel</span>
         </div>
     </div>
 </div>
 
 <div class="container">
-    <div class="header-top-bar">
-        <button class="admin-nav-btn" onclick="goToAdmin()">🛠️ Admin Panel</button>
-    </div>
-
-    <header>
-        <h1>🎯 JEE Target Tracker</h1>
-        <p style="color: var(--text-muted); margin-top: 0.35rem; font-weight: 500;">Practice Log, Study Stopwatch, Screen Time & Mock Scoreboard</p>
-    </header>
-
-    <div class="user-status-bar">
-        Logged in as: <strong id="currentIdentifiedUser" style="color: #2563eb;">Authenticating...</strong>
-    </div>
-
-    <!-- Active Presence Cards with Streak Badges -->
-    <div class="presence-container">
-        <div class="presence-card">
-            <div class="avatar-wrap">
-                <img class="student-avatar" id="avatar-Pranay" src="./pranay.jpeg" alt="Pranay">
-            </div>
-            <div class="presence-info">
-                <span class="presence-name"><span><span class="pulse-dot"></span>Pranay</span> <span class="streak-pill" id="streak-Pranay">🔥 0d</span></span>
-                <span class="presence-time" id="status-Pranay">Checking...</span>
-            </div>
+    <!-- TOP BAR -->
+    <div class="header-bar">
+        <div class="brand-title">
+            <h1>🎯 JEE Trio Tracker</h1>
+            <p>Pranay • Pranjal • Abhigyan — Mission JEE</p>
         </div>
-        <div class="presence-card">
-            <div class="avatar-wrap">
-                <img class="student-avatar" id="avatar-Abhigyan" src="./abhigyan.jpeg" alt="Abhigyan">
-            </div>
-            <div class="presence-info">
-                <span class="presence-name"><span><span class="pulse-dot"></span>Abhigyan</span> <span class="streak-pill" id="streak-Abhigyan">🔥 0d</span></span>
-                <span class="presence-time" id="status-Abhigyan">Checking...</span>
-            </div>
-        </div>
-        <div class="presence-card">
-            <div class="avatar-wrap">
-                <img class="student-avatar" id="avatar-Pranjal" src="./pranjal.jpeg" alt="Pranjal">
-            </div>
-            <div class="presence-info">
-                <span class="presence-name"><span><span class="pulse-dot"></span>Pranjal</span> <span class="streak-pill" id="streak-Pranjal">🔥 0d</span></span>
-                <span class="presence-time" id="status-Pranjal">Checking...</span>
-            </div>
-        </div>
-        <div class="presence-card">
-            <div class="avatar-wrap">
-                <img class="student-avatar" id="avatar-Aayush" src="./aayush.jpeg" alt="Aayush">
-            </div>
-            <div class="presence-info">
-                <span class="presence-name"><span><span class="pulse-dot"></span>Aayush</span> <span class="streak-pill" id="streak-Aayush">🔥 0d</span></span>
-                <span class="presence-time" id="status-Aayush">Checking...</span>
-            </div>
+        <div class="header-actions">
+            <span id="loggedUserBadge" class="user-pill">👤 Verifying...</span>
+            <button class="btn-admin" onclick="openAdminModal()">🛠️ Admin Panel</button>
         </div>
     </div>
 
-    <!-- YouTube Hub -->
-    <div class="resources-card">
-        <h2 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
-            <span style="color: #ef4444;">📺</span> Recommended Channel
-        </h2>
-        <div class="yt-grid">
-            <a href="https://www.youtube.com/@KnowYourHolyBook" target="_blank" class="yt-link-btn">
-                <span class="yt-icon">▶</span>
-                <span>Know Your Holy Book</span>
-            </a>
+    <!-- BENTO ROW 1: ULTRA-CLEAN TRIO CARDS (ONLY PHOTO, NAME, HOURS & LAST SEEN) -->
+    <div class="trio-grid">
+        <!-- Pranay -->
+        <div class="member-card" style="border-top: 4px solid #2563eb;">
+            <div class="member-profile">
+                <img src="pranay.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Pranay&background=2563eb&color=fff&bold=true'" alt="Pranay" class="member-avatar">
+                <div>
+                    <div class="member-name">Pranay</div>
+                    <div id="lastSeenPranay" class="last-seen">🕒 Last seen: Checking...</div>
+                </div>
+            </div>
+            <div class="member-hours-box">
+                <span>Study Hours</span>
+                <strong id="totalPranay" style="color:#2563eb;">0.0h</strong>
+            </div>
         </div>
-    </div>
 
-    <!-- Weekly Spotlight Leaderboard -->
-    <div class="weekly-board-card">
-        <h2 style="font-size: 1.1rem; margin-bottom: 0.2rem;">⚡ Weekly Spotlight (Mon - Sun)</h2>
-        <div class="weekly-grid">
-            <div class="weekly-col">
-                <h4>🏆 Pure Self-Study Leader</h4>
-                <div class="lead-name" id="leadSelfStudy">-</div>
-                <div class="lead-stat" id="leadSelfStudyVal">0.0 hrs</div>
+        <!-- Pranjal -->
+        <div class="member-card" style="border-top: 4px solid #ea580c;">
+            <div class="member-profile">
+                <img src="pranjal.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Pranjal&background=ea580c&color=fff&bold=true'" alt="Pranjal" class="member-avatar">
+                <div>
+                    <div class="member-name">Pranjal</div>
+                    <div id="lastSeenPranjal" class="last-seen">🕒 Last seen: Checking...</div>
+                </div>
             </div>
-            <div class="weekly-col">
-                <h4>✍️ Top Question Solver</h4>
-                <div class="lead-name" id="leadQuestions">-</div>
-                <div class="lead-stat" id="leadQuestionsVal" style="color:#ca8a04;">0 Qs</div>
+            <div class="member-hours-box">
+                <span>Study Hours</span>
+                <strong id="totalPranjal" style="color:#ea580c;">0.0h</strong>
             </div>
-            <div class="weekly-col">
-                <h4>🛡️ Lowest Screen Time (Hero)</h4>
-                <div class="lead-name" id="leadLowestMobile">-</div>
-                <div class="lead-stat" id="leadLowestMobileVal" style="color:#2563eb;">0.0 hrs</div>
+        </div>
+
+        <!-- Abhigyan -->
+        <div class="member-card" style="border-top: 4px solid #16a34a;">
+            <div class="member-profile">
+                <img src="abhigyan.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Abhigyan&background=16a34a&color=fff&bold=true'" alt="Abhigyan" class="member-avatar">
+                <div>
+                    <div class="member-name">Abhigyan</div>
+                    <div id="lastSeenAbhigyan" class="last-seen">🕒 Last seen: Checking...</div>
+                </div>
+            </div>
+            <div class="member-hours-box">
+                <span>Study Hours</span>
+                <strong id="totalAbhigyan" style="color:#16a34a;">0.0h</strong>
             </div>
         </div>
     </div>
 
-    <!-- Built-in Study Stopwatch Widget -->
-    <div class="stopwatch-box">
-        <div>
-            <div style="font-size: 0.8rem; color:#94a3b8; text-transform:uppercase;">⏱️ Study Session Timer</div>
-            <div class="stopwatch-time" id="stopwatchDisplay">00:00:00</div>
-        </div>
-        <div class="stopwatch-controls">
-            <button class="sw-btn sw-btn-start" onclick="startStopwatch()">▶ Start</button>
-            <button class="sw-btn sw-btn-stop" onclick="stopStopwatch()">⏸ Pause</button>
-            <button class="sw-btn sw-btn-fill" onclick="fillStopwatchToInput()">📥 Stop & Fill Hours</button>
-            <button class="sw-btn sw-btn-reset" onclick="resetStopwatch()">🔄 Reset</button>
+    <!-- WEEKLY SPOTLIGHT (MON - SUN) -->
+    <div class="spotlight-card">
+        <div class="spotlight-title">⚡ Weekly Spotlight (Mon - Sun)</div>
+        <div class="spotlight-grid">
+            <div class="spot-item" style="border-left: 4px solid #2563eb;">
+                <div class="spot-label">🏆 Pure Self-Study Leader</div>
+                <div id="spotStudyWinner" class="spot-winner">-</div>
+                <div id="spotStudyVal" class="spot-metric" style="color:#2563eb;">0.0 hrs</div>
+            </div>
+            <div class="spot-item" style="border-left: 4px solid #ea580c;">
+                <div class="spot-label">🎯 Top Question Solver</div>
+                <div id="spotQsWinner" class="spot-winner">-</div>
+                <div id="spotQsVal" class="spot-metric" style="color:#ea580c;">0 Qs</div>
+            </div>
+            <div class="spot-item" style="border-left: 4px solid #16a34a;">
+                <div class="spot-label">🛡️ Lowest Screen Time (Hero)</div>
+                <div id="spotScreenWinner" class="spot-winner">-</div>
+                <div id="spotScreenVal" class="spot-metric" style="color:#16a34a;">0.0 hrs</div>
+            </div>
         </div>
     </div>
 
-    <!-- Main Grid -->
-    <div class="grid">
+    <!-- BENTO ROW 2: STUDY LOG & MOCK SCORE FORMS -->
+    <div class="forms-grid">
+        <!-- Left Card: Log Study Session -->
         <div class="card">
-            <h2>Log Your Work</h2>
-            <form id="trackerForm">
-                <div class="form-group">
-                    <label for="student">Logged in User</label>
-                    <input type="text" id="student" readonly style="background: #f1f5f9; color: #2563eb; font-weight: bold; cursor: not-allowed;">
+            <h2>✍️ Log Study Session</h2>
+            <form onsubmit="submitStudyLog(event)">
+                <div class="form-row">
+                    <div>
+                        <label>Student</label>
+                        <select id="logStudent" disabled required>
+                            <option value="Pranay">Pranay</option>
+                            <option value="Pranjal">Pranjal</option>
+                            <option value="Abhigyan">Abhigyan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Subject</label>
+                        <select id="logSubject" required>
+                            <option value="Physics">⚛️ Physics</option>
+                            <option value="Chemistry">🧪 Chemistry</option>
+                            <option value="Math">📐 Math</option>
+                            <option value="General">📱 General / Watching Mobile</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="subject">Subject / Category</label>
-                    <select id="subject" required>
-                        <option value="Physics">Physics</option>
-                        <option value="Chemistry">Chemistry</option>
-                        <option value="Math">Mathematics</option>
-                        <option value="General">General / Others</option>
-                    </select>
+
+                <div class="form-row-3">
+                    <div>
+                        <label>Activity Type</label>
+                        <select id="logActivity" onchange="handleActivityChange()" required>
+                            <option value="Question Practice">✍️ Question Practice</option>
+                            <option value="Self Study">📖 Self Study (Theory)</option>
+                            <option value="Revision">🔄 Revision</option>
+                            <option value="Lecture">🎥 Lecture</option>
+                            <option value="Watching Mobile">📱 Watching Mobile</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Duration (Hours)</label>
+                        <input type="number" id="logHours" step="0.1" min="0.1" max="16" placeholder="e.g. 2.5" required>
+                    </div>
+                    <div id="questionsFieldWrapper">
+                        <label>Questions Solved</label>
+                        <input type="number" id="logQuestions" min="0" placeholder="e.g. 45" value="0">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="activityType">Activity Type</label>
-                    <select id="activityType" required>
-                        <option value="Question Practice">✍️ Question Practice</option>
-                        <option value="Self Study">📖 Pure Self Study (Theory/Reading)</option>
-                        <option value="Revision">🔄 Revision</option>
-                        <option value="Lecture">🎥 Lecture</option>
-                        <option value="Watching Mobile">📱 Watching Mobile (Screen Time)</option>
-                    </select>
+
+                <div class="form-row">
+                    <div>
+                        <label id="topicLabel">Chapter / Topic</label>
+                        <input type="text" id="logTopic" placeholder="e.g. Rotational Motion" required>
+                    </div>
+                    <div>
+                        <label id="detailsLabel">Details / Source (Optional)</label>
+                        <input type="text" id="logDetails" placeholder="e.g. Mission Jeet DPP + PYQs">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="studyHours">Hours (Study or Screen Time)</label>
-                    <input type="number" id="studyHours" step="0.1" min="0.1" max="24" placeholder="e.g., 2.5" required>
-                </div>
-                <div class="form-group">
-                    <label for="questionsSolved">Questions Solved (Optional - For Practice)</label>
-                    <input type="number" id="questionsSolved" min="0" placeholder="e.g., 25 or 40 questions">
-                </div>
-                <div class="form-group">
-                    <label for="topic">Topic / Apps Used</label>
-                    <input type="text" id="topic" placeholder="e.g., Kinematics OR YouTube / Instagram" required>
-                </div>
-                <div class="form-group">
-                    <label for="details">What did you accomplish or watch?</label>
-                    <input type="text" id="details" placeholder="e.g., Solved 30 HC Verma Qs OR Reels / Social Media" required>
-                </div>
-                <button type="submit" class="btn-submit">Publish Update</button>
+
+                <button type="submit" class="btn-submit btn-study">💾 Save Study Log</button>
             </form>
         </div>
 
-        <!-- Group Update Feed -->
-        <div class="card feed-card-dark">
-            <h2>Group Update Feed</h2>
-            
-            <div class="filter-bar">
-                <button class="filter-btn active" onclick="setFeedFilter('all', this)">All Time</button>
-                <button class="filter-btn" onclick="setFeedFilter('today', this)">Today</button>
-                <button class="filter-btn" onclick="setFeedFilter('week', this)">Last 7 Days</button>
-            </div>
+        <!-- Right Card: Log Mock Test Score -->
+        <div class="card">
+            <h2>🎯 Log Mock / AITS Score</h2>
+            <form onsubmit="submitMockScore(event)">
+                <div class="form-row">
+                    <div>
+                        <label>Student</label>
+                        <select id="mockStudent" disabled required>
+                            <option value="Pranay">Pranay</option>
+                            <option value="Pranjal">Pranjal</option>
+                            <option value="Abhigyan">Abhigyan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Test Name</label>
+                        <input type="text" id="mockTitle" placeholder="e.g. AITS Minor Test 04" required>
+                    </div>
+                </div>
 
-            <div id="feedContainer" class="feed-box">
-                <p style="color: #94a3b8;">Connecting to database...</p>
-            </div>
+                <div class="form-row-3">
+                    <div>
+                        <label>⚛️ Physics (/100)</label>
+                        <input type="number" id="mockPhysics" min="-25" max="100" placeholder="0" required>
+                    </div>
+                    <div>
+                        <label>🧪 Chemistry (/100)</label>
+                        <input type="number" id="mockChemistry" min="-25" max="100" placeholder="0" required>
+                    </div>
+                    <div>
+                        <label>📐 Math (/100)</label>
+                        <input type="number" id="mockMath" min="-25" max="100" placeholder="0" required>
+                    </div>
+                </div>
+
+                <div style="background:#f8fafc; padding:10px; border-radius:8px; border:1px dashed #cbd5e1; margin-bottom:10px; font-size:0.82rem; color:var(--text-muted); text-align:center;">
+                    Total score (/300) will be calculated automatically upon saving.
+                </div>
+
+                <button type="submit" class="btn-submit btn-mock">🏆 Submit Test Score</button>
+            </form>
         </div>
     </div>
 
-    <!-- Mock Test & DPP Scoreboard -->
-    <div class="card">
-        <h2>📊 Mock Test / DPP Scoreboard</h2>
-        <form id="scoreForm" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:1.25rem;">
-            <input type="text" id="testTitle" placeholder="Test Name (e.g. Allen Part Test 1)" style="flex:2; min-width:180px;" required>
-            <input type="number" id="scoreP" placeholder="Physics (/100)" min="0" max="100" style="flex:1; min-width:90px;" required>
-            <input type="number" id="scoreC" placeholder="Chem (/100)" min="0" max="100" style="flex:1; min-width:90px;" required>
-            <input type="number" id="scoreM" placeholder="Math (/100)" min="0" max="100" style="flex:1; min-width:90px;" required>
-            <button type="submit" style="padding:10px 18px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Save Score</button>
-        </form>
+    <!-- BENTO ROW 3: BLACK CARD-STYLE GROUP UPDATE FEED & MOCK SCORES (LIKE PHOTO) -->
+    <div class="dark-feed-card">
+        <div class="feed-top-bar">
+            <div class="feed-heading">Group Update Feed</div>
+            <div class="filter-pills">
+                <button id="pillAllTime" class="pill-btn active" onclick="setFeedFilter('all')">All Time</button>
+                <button id="pillToday" class="pill-btn" onclick="setFeedFilter('today')">Today</button>
+                <button id="pillLast7" class="pill-btn" onclick="setFeedFilter('week')">Last 7 Days</button>
+                <button id="pillScores" class="pill-btn mock-tab" onclick="setFeedFilter('scores')">🎯 Mock Scores</button>
+            </div>
+        </div>
 
-        <div style="overflow-x:auto;">
-            <table class="score-table">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Student</th>
-                        <th>Test Title</th>
-                        <th>Physics</th>
-                        <th>Chemistry</th>
-                        <th>Math</th>
-                        <th>Total (/300)</th>
-                    </tr>
-                </thead>
-                <tbody id="scoresTableBody">
-                    <tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No mock scores posted yet.</td></tr>
-                </tbody>
-            </table>
+        <!-- Study Logs Feed Cards -->
+        <div id="feedLogsContainer" class="feed-list">
+            <div style="text-align:center; color:#94a3b8; padding:1.5rem;">Loading live group updates...</div>
+        </div>
+
+        <!-- Mock Scores Feed Cards -->
+        <div id="feedScoresContainer" class="feed-list" style="display:none;">
+            <div style="text-align:center; color:#94a3b8; padding:1.5rem;">Loading mock test scores...</div>
         </div>
     </div>
 </div>
 
 <script>
-    // PIN & User Config
-    const pinToUser = {
-        "4440": "Pranay",
-        "5670": "Abhigyan",
-        "3890": "Pranjal",
-        "2340": "Aayush"
-    };
+    // Daily Motivation Quotes Rotation for Fixed Ribbon
+    const MOTIVATION_QUOTES = [
+        '"Discipline is choosing between what you want now and what you want most — IIT awaits!"',
+        '"Every solved DPP today is one rank closer to your dream IIT. Stay locked in!"',
+        '"Don’t count the hours, make the hours count. Zero backlogs, 100% focus!"',
+        '"Consistency beats intensity. 6 hours every single day beats 14 hours once a week."',
+        '"Your future self is watching you right now. Make them proud!"'
+    ];
+    document.getElementById("motivationQuoteText").innerText = MOTIVATION_QUOTES[Math.floor(Math.random() * MOTIVATION_QUOTES.length)];
 
-    const userToPin = {
-        "Pranay": "4440",
-        "Abhigyan": "5670",
-        "Pranjal": "3890",
-        "Aayush": "2340"
-    };
-
-    let loggedInUser = sessionStorage.getItem("jee_authenticated_user");
-
+    // Firebase Initialization
     const firebaseConfig = {
         apiKey: "AIzaSyAB6FbsDLh4xq6ikvsSFFrDLYFVDaYB978",
         authDomain: "jee-tracker-6b67d.firebaseapp.com",
@@ -746,369 +817,538 @@
         appId: "1:14514591368:web:9e72203c576dfaa5e9713d"
     };
 
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
     const db = firebase.firestore();
 
-    function checkAuthLock() {
-        const overlay = document.getElementById("authLockOverlay");
-        if (loggedInUser && userToPin[loggedInUser]) {
-            overlay.style.display = "none";
-            document.getElementById("currentIdentifiedUser").innerText = loggedInUser;
-            document.getElementById("student").value = loggedInUser;
-            initPresence();
-        } else {
-            overlay.style.display = "flex";
+    // Exact Member PINs (No Guest Allowed)
+    const MEMBER_PINS = {
+        "4440": "Pranay",
+        "3890": "Pranjal",
+        "5670": "Abhigyan"
+    };
+
+    const USER_TO_PIN = {
+        "Pranay": "4440",
+        "Pranjal": "3890",
+        "Abhigyan": "5670"
+    };
+
+    let currentLoggedInUser = sessionStorage.getItem("jee_authenticated_user");
+
+    // Update Last Seen timestamp in Firestore immediately upon login
+    async function recordLoginPresence(user) {
+        try {
+            await db.collection("jee_presence").doc(user).set({
+                lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        } catch (err) {
+            console.error("Presence update failed:", err);
         }
     }
 
-    window.handleCustomPinSubmit = function(e) {
+    function applyAuthenticatedUI(user) {
+        currentLoggedInUser = user;
+        document.getElementById("memberAuthModal").style.display = "none";
+        document.getElementById("loggedUserBadge").innerText = `👤 ${user}`;
+        document.getElementById("logStudent").value = user;
+        document.getElementById("mockStudent").value = user;
+    }
+
+    if (currentLoggedInUser && Object.values(MEMBER_PINS).includes(currentLoggedInUser)) {
+        applyAuthenticatedUI(currentLoggedInUser);
+    } else {
+        document.getElementById("memberAuthModal").style.display = "flex";
+    }
+
+    window.verifyMemberPin = async function(e) {
         e.preventDefault();
-        const pinInp = document.getElementById("customPinInput").value.trim();
-        if (pinToUser[pinInp]) {
-            loggedInUser = pinToUser[pinInp];
-            sessionStorage.setItem("jee_authenticated_user", loggedInUser);
-            document.getElementById("authLockOverlay").style.display = "none";
-            document.getElementById("currentIdentifiedUser").innerText = loggedInUser;
-            document.getElementById("student").value = loggedInUser;
-            initPresence();
+        const enteredPin = document.getElementById("memberPinInput").value.trim();
+        const errorBox = document.getElementById("memberPinError");
+
+        if (MEMBER_PINS[enteredPin]) {
+            const matchedUser = MEMBER_PINS[enteredPin];
+            sessionStorage.setItem("jee_authenticated_user", matchedUser);
+            errorBox.style.display = "none";
+            applyAuthenticatedUI(matchedUser);
+            await recordLoginPresence(matchedUser);
+            renderFilteredLogs();
+            renderMockScoresFeed();
         } else {
-            document.getElementById("authErrorDisplay").innerText = "❌ Incorrect PIN! Try again.";
+            errorBox.style.display = "block";
+            document.getElementById("memberPinInput").value = "";
         }
     };
 
-    window.addEventListener("DOMContentLoaded", checkAuthLock);
-
-    function initPresence() {
-        db.collection("user_presence").doc(loggedInUser).set({
-            lastActive: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+    // Helper: Confirm Member's Own PIN before Edit or Delete
+    function confirmActionWithPin(actionLabel) {
+        if (!currentLoggedInUser) return false;
+        const expectedPin = USER_TO_PIN[currentLoggedInUser];
+        const entered = prompt(`🔐 [${currentLoggedInUser}] Enter your 4-digit PIN to confirm ${actionLabel}:`);
+        if (entered === null) return false;
+        if (entered.trim() === expectedPin) {
+            return true;
+        } else {
+            alert("❌ Incorrect PIN! Action cancelled.");
+            return false;
+        }
     }
 
-    // Stopwatch Logic
-    let swInterval = null;
-    let swSeconds = 0;
+    // Admin Panel Access Modal Handlers
+    window.openAdminModal = function() {
+        document.getElementById("adminPassError").style.display = "none";
+        document.getElementById("adminPassInput").value = "";
+        document.getElementById("adminAccessModal").style.display = "flex";
+        document.getElementById("adminPassInput").focus();
+    };
 
-    function formatTime(s) {
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const sec = s % 60;
-        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
-    }
+    window.closeAdminModal = function() {
+        document.getElementById("adminAccessModal").style.display = "none";
+    };
 
-    window.startStopwatch = function() {
-        if (!swInterval) {
-            swInterval = setInterval(() => {
-                swSeconds++;
-                document.getElementById("stopwatchDisplay").innerText = formatTime(swSeconds);
-            }, 1000);
+    window.enterMasterAdmin = function(e) {
+        e.preventDefault();
+        const pass = document.getElementById("adminPassInput").value;
+        if (pass === "Pran4444") {
+            sessionStorage.setItem("admin_auth", "master");
+            window.location.href = "admin.html";
+        } else {
+            document.getElementById("adminPassError").style.display = "block";
         }
     };
 
-    window.stopStopwatch = function() {
-        clearInterval(swInterval);
-        swInterval = null;
-    };
-
-    window.resetStopwatch = function() {
-        stopStopwatch();
-        swSeconds = 0;
-        document.getElementById("stopwatchDisplay").innerText = "00:00:00";
-    };
-
-    window.fillStopwatchToInput = function() {
-        stopStopwatch();
-        const hours = (swSeconds / 3600).toFixed(1);
-        if (parseFloat(hours) > 0) {
-            document.getElementById("studyHours").value = hours;
-        }
-    };
-
-    // Presence Listeners
-    const studentAvatars = {
-        "Pranay": "./pranay.jpeg",
-        "Abhigyan": "./abhigyan.jpeg",
-        "Pranjal": "./pranjal.jpeg",
-        "Aayush": "./aayush.jpeg"
-    };
-
-    Object.keys(studentAvatars).forEach(name => {
-        const el = document.getElementById(`avatar-${name}`);
-        if (el) {
-            el.src = studentAvatars[name];
-            el.onerror = () => { el.src = `https://api.dicebear.com/7.x/bottts/svg?seed=${name}`; };
-        }
-    });
-
-    db.collection("user_presence").onSnapshot(snapshot => {
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            const statusEl = document.getElementById(`status-${doc.id}`);
-            if (statusEl && data.lastActive) {
-                const dateObj = data.lastActive.toDate();
-                statusEl.innerText = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + " (" + dateObj.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ")";
-            }
-        });
-    });
-
-    window.goToAdmin = function() {
-        if (loggedInUser === "Pranay") {
-            let pass = prompt("🔐 Enter Master Admin Password:");
-            if (pass === "Pran4444") {
-                sessionStorage.setItem("admin_auth", "master");
-                window.location.href = "admin.html";
-                return;
-            }
-        }
+    window.enterViewerAdmin = function() {
         sessionStorage.setItem("admin_auth", "viewer");
         window.location.href = "admin.html";
     };
 
-    // Feed, Streaks & Weekly Spotlight
-    let cachedLogs = [];
-    let currentFilter = 'all';
+    // Smart Form Adjustment when "Watching Mobile" is selected
+    window.handleActivityChange = function() {
+        const act = document.getElementById("logActivity").value;
+        const subSelect = document.getElementById("logSubject");
+        const topicInput = document.getElementById("logTopic");
+        const topicLabel = document.getElementById("topicLabel");
+        const detailsLabel = document.getElementById("detailsLabel");
+        const qsWrapper = document.getElementById("questionsFieldWrapper");
 
-    window.setFeedFilter = function(filterMode, btn) {
-        currentFilter = filterMode;
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-        renderLogs();
+        if (act === "Watching Mobile") {
+            subSelect.value = "General";
+            topicLabel.innerText = "App / Platform (Optional)";
+            topicInput.placeholder = "e.g. YouTube, Instagram";
+            topicInput.required = false;
+            detailsLabel.innerText = "Reason / Notes (Optional)";
+            qsWrapper.style.opacity = "0.45";
+            document.getElementById("logQuestions").value = "0";
+        } else {
+            if (subSelect.value === "General") subSelect.value = "Physics";
+            topicLabel.innerText = "Chapter / Topic";
+            topicInput.placeholder = "e.g. Rotational Motion";
+            topicInput.required = true;
+            detailsLabel.innerText = "Details / Source (Optional)";
+            qsWrapper.style.opacity = "1";
+        }
     };
 
-    db.collection("jee_logs").orderBy("timestamp", "desc").onSnapshot(snapshot => {
-        cachedLogs = [];
-        let memberDates = { "Pranay": new Set(), "Abhigyan": new Set(), "Pranjal": new Set(), "Aayush": new Set() };
-        
-        let startOfWeek = new Date();
-        let day = startOfWeek.getDay();
-        let diff = (day === 0 ? 6 : day - 1);
-        startOfWeek.setDate(startOfWeek.getDate() - diff);
-        startOfWeek.setHours(0,0,0,0);
+    // Feed Filter State ('all', 'today', 'week', 'scores')
+    let activeFeedFilter = "all";
+    let cachedStudyLogs = [];
+    let cachedMockScores = [];
 
-        let weeklyStats = {
-            "Pranay": { pureSelf: 0, qs: 0, mobile: 0 },
-            "Abhigyan": { pureSelf: 0, qs: 0, mobile: 0 },
-            "Pranjal": { pureSelf: 0, qs: 0, mobile: 0 },
-            "Aayush": { pureSelf: 0, qs: 0, mobile: 0 }
-        };
+    window.setFeedFilter = function(filter) {
+        activeFeedFilter = filter;
+        document.getElementById("pillAllTime").classList.toggle("active", filter === "all");
+        document.getElementById("pillToday").classList.toggle("active", filter === "today");
+        document.getElementById("pillLast7").classList.toggle("active", filter === "week");
+        document.getElementById("pillScores").classList.toggle("active", filter === "scores");
 
-        snapshot.forEach(docSnap => {
-            const data = docSnap.data();
-            const dateObj = data.timestamp ? data.timestamp.toDate() : new Date();
-            cachedLogs.push({ id: docSnap.id, data, dateObj });
+        const logsContainer = document.getElementById("feedLogsContainer");
+        const scoresContainer = document.getElementById("feedScoresContainer");
 
-            const hours = parseFloat(data.studyHours || data.hours || 0);
-            const act = (data.activityType || '').toLowerCase();
-            const isPureSelf = act.includes("self study") && !act.includes("mobile");
-            const isMobile = act.includes("mobile");
-            const qs = parseInt(data.questionsSolved || 0, 10);
-
-            if (memberDates[data.student] && !isMobile && hours >= 1.0) {
-                memberDates[data.student].add(dateObj.toDateString());
-            }
-
-            if (dateObj >= startOfWeek && weeklyStats[data.student]) {
-                if (isPureSelf) weeklyStats[data.student].pureSelf += hours;
-                if (isMobile) weeklyStats[data.student].mobile += hours;
-                weeklyStats[data.student].qs += qs;
-            }
-        });
-
-        // Update Streaks
-        Object.keys(memberDates).forEach(name => {
-            const badge = document.getElementById(`streak-${name}`);
-            if (badge) badge.innerText = `🔥 ${memberDates[name].size}d`;
-        });
-
-        // Update Weekly Spotlight
-        let topSelf = Object.keys(weeklyStats).reduce((a, b) => weeklyStats[a].pureSelf > weeklyStats[b].pureSelf ? a : b);
-        let topQs = Object.keys(weeklyStats).reduce((a, b) => weeklyStats[a].qs > weeklyStats[b].qs ? a : b);
-        let lowestMob = Object.keys(weeklyStats).reduce((a, b) => weeklyStats[a].mobile < weeklyStats[b].mobile ? a : b);
-
-        document.getElementById("leadSelfStudy").innerText = topSelf;
-        document.getElementById("leadSelfStudyVal").innerText = `${weeklyStats[topSelf].pureSelf.toFixed(1)} hrs`;
-        document.getElementById("leadQuestions").innerText = topQs;
-        document.getElementById("leadQuestionsVal").innerText = `${weeklyStats[topQs].qs} Qs`;
-        document.getElementById("leadLowestMobile").innerText = lowestMob;
-        document.getElementById("leadLowestMobileVal").innerText = `${weeklyStats[lowestMob].mobile.toFixed(1)} hrs`;
-
-        renderLogs();
-    });
-
-    function renderLogs() {
-        const feedContainer = document.getElementById("feedContainer");
-        feedContainer.innerHTML = '';
-
-        const now = new Date();
-        const startOfToday = new Date();
-        startOfToday.setHours(0,0,0,0);
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(now.getDate() - 7);
-
-        let filtered = cachedLogs.filter(log => {
-            if (currentFilter === 'today') return log.dateObj >= startOfToday;
-            if (currentFilter === 'week') return log.dateObj >= sevenDaysAgo;
-            return true;
-        });
-
-        if (!filtered.length) {
-            feedContainer.innerHTML = '<p style="color: #94a3b8;">No logs found.</p>';
-            return;
+        if (filter === "scores") {
+            logsContainer.style.display = "none";
+            scoresContainer.style.display = "flex";
+            renderMockScoresFeed();
+        } else {
+            logsContainer.style.display = "flex";
+            scoresContainer.style.display = "none";
+            renderFilteredLogs();
         }
+    };
 
-        filtered.forEach(item => {
-            const log = item.data;
-            const logId = item.id;
-            let tagClass = 'tag-p';
-            if(log.subject === 'Chemistry') tagClass = 'tag-c';
-            if(log.subject === 'Math') tagClass = 'tag-m';
-
-            const activity = log.activityType || 'Self Study';
-            let activityClass = 'tag-activity';
-            if (activity.toLowerCase().includes("mobile")) activityClass = 'tag-mobile';
-
-            const formattedTime = item.dateObj ? item.dateObj.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Just now';
-            const hoursDisplay = log.studyHours ? ` — <strong>${log.studyHours} hrs</strong>` : '';
-            const questionsDisplay = log.questionsSolved ? `<span class="tag tag-questions">🎯 ${log.questionsSolved} Qs</span>` : '';
-            const detailsDisplay = log.details || '';
-
-            const logElement = document.createElement('div');
-            logElement.className = 'log-item';
-            logElement.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong style="color: #38bdf8; font-size: 1.05rem;">${log.student}${hoursDisplay}</strong>
-                    <div>
-                        <span class="tag ${tagClass}">${log.subject || 'General'}</span>
-                        <span class="tag ${activityClass}">${activity}</span>
-                        ${questionsDisplay}
-                    </div>
-                </div>
-                <p class="topic-title">📖 ${log.topic}</p>
-                <p class="details-text">✅ ${detailsDisplay}</p>
-                <div class="log-meta">
-                    <span>🕒 ${formattedTime}</span>
-                    <div class="action-btns">
-                        <button class="btn-edit" onclick="editLog('${logId}', '${log.student}', '${log.studyHours || 0}', '${(log.topic || '').replace(/'/g, "\\'")}', '${detailsDisplay.replace(/'/g, "\\'")}', '${log.questionsSolved || 0}')">✏️ Edit</button>
-                        <button class="btn-delete" onclick="deleteLog('${logId}', '${log.student}')">🗑️ Delete</button>
-                    </div>
-                </div>
-            `;
-            feedContainer.appendChild(logElement);
-        });
-    }
-
-    // Submit Log
-    document.getElementById('trackerForm').addEventListener('submit', async (e) => {
+    // Submit Study Log
+    window.submitStudyLog = async function(e) {
         e.preventDefault();
-        await db.collection("jee_logs").add({
-            student: loggedInUser,
-            subject: document.getElementById('subject').value,
-            activityType: document.getElementById('activityType').value,
-            studyHours: parseFloat(document.getElementById('studyHours').value),
-            questionsSolved: parseInt(document.getElementById('questionsSolved').value || 0, 10),
-            topic: document.getElementById('topic').value,
-            details: document.getElementById('details').value,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        document.getElementById('studyHours').value = '';
-        document.getElementById('questionsSolved').value = '';
-        document.getElementById('topic').value = '';
-        document.getElementById('details').value = '';
-        alert("✅ Log added successfully!");
-    });
+        const student = currentLoggedInUser || document.getElementById("logStudent").value;
+        const subject = document.getElementById("logSubject").value;
+        const activityType = document.getElementById("logActivity").value;
+        const studyHours = parseFloat(document.getElementById("logHours").value);
+        const questionsSolved = activityType === "Watching Mobile" ? 0 : parseInt(document.getElementById("logQuestions").value || 0, 10);
+        const topic = document.getElementById("logTopic").value.trim() || (activityType === "Watching Mobile" ? "Mobile Usage" : "General");
+        const details = document.getElementById("logDetails").value.trim();
 
-    window.editLog = async function(docId, studentName, oldHours, oldTopic, oldDetails, oldQs) {
-        if (studentName !== loggedInUser) {
-            alert(`❌ You cannot edit logs belonging to ${studentName}!`);
-            return;
+        try {
+            await db.collection("jee_logs").add({
+                student,
+                subject,
+                activityType,
+                studyHours,
+                questionsSolved,
+                topic,
+                details,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            await recordLoginPresence(student);
+            document.getElementById("logHours").value = "";
+            document.getElementById("logQuestions").value = "0";
+            document.getElementById("logTopic").value = "";
+            document.getElementById("logDetails").value = "";
+            if (activeFeedFilter === "scores") setFeedFilter("all");
+        } catch (err) {
+            alert("Error saving log: " + err.message);
         }
-        let enteredPin = prompt(`🔐 Enter your PIN (${studentName}) to confirm edit:`);
-        if (userToPin[studentName] !== enteredPin) {
-            alert("❌ Incorrect PIN! Access Denied.");
-            return;
-        }
+    };
 
-        let newHours = prompt("✏️ Enter updated hours:", oldHours);
+    // Submit Mock Score
+    window.submitMockScore = async function(e) {
+        e.preventDefault();
+        const student = currentLoggedInUser || document.getElementById("mockStudent").value;
+        const testTitle = document.getElementById("mockTitle").value.trim();
+        const physics = parseInt(document.getElementById("mockPhysics").value || 0, 10);
+        const chemistry = parseInt(document.getElementById("mockChemistry").value || 0, 10);
+        const math = parseInt(document.getElementById("mockMath").value || 0, 10);
+        const total = physics + chemistry + math;
+
+        try {
+            await db.collection("jee_mock_scores").add({
+                student,
+                testTitle,
+                physics,
+                chemistry,
+                math,
+                total,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            await recordLoginPresence(student);
+            document.getElementById("mockTitle").value = "";
+            document.getElementById("mockPhysics").value = "";
+            document.getElementById("mockChemistry").value = "";
+            document.getElementById("mockMath").value = "";
+            setFeedFilter("scores");
+        } catch (err) {
+            alert("Error saving mock score: " + err.message);
+        }
+    };
+
+    // Edit & Delete Functions (Strictly Own Entries + PIN Confirmation)
+    window.editOwnLog = async function(docId, owner, oldHours, oldTopic, oldDetails, oldQs) {
+        if (currentLoggedInUser !== owner) return;
+        if (!confirmActionWithPin("edit this study log")) return;
+
+        let newHours = prompt("✏️ Update hours:", oldHours);
         if (newHours === null) return;
-        let newQs = prompt("🎯 Enter updated questions count:", oldQs);
+        let newQs = prompt("🎯 Update questions count:", oldQs);
         if (newQs === null) return;
-        let newTopic = prompt("✏️ Enter updated Topic / App:", oldTopic);
+        let newTopic = prompt("✏️ Update topic / app:", oldTopic);
         if (newTopic === null) return;
-        let newDetails = prompt("✏️ Enter updated details:", oldDetails);
+        let newDetails = prompt("✏️ Update details:", oldDetails);
         if (newDetails === null) return;
 
         await db.collection("jee_logs").doc(docId).update({
             studyHours: parseFloat(newHours),
             questionsSolved: parseInt(newQs || 0, 10),
             topic: newTopic,
-            details: newDetails,
-            editedAt: firebase.firestore.FieldValue.serverTimestamp()
+            details: newDetails
         });
-        alert("✅ Log updated!");
     };
 
-    window.deleteLog = async function(docId, studentName) {
-        if (studentName !== loggedInUser) {
-            alert(`❌ You cannot delete logs belonging to ${studentName}!`);
-            return;
-        }
-        let enteredPin = prompt(`🔐 Enter your PIN (${studentName}) to confirm deletion:`);
-        if (userToPin[studentName] !== enteredPin) {
-            alert("❌ Incorrect PIN! Access Denied.");
-            return;
-        }
+    window.deleteOwnLog = async function(docId, owner) {
+        if (currentLoggedInUser !== owner) return;
+        if (!confirmActionWithPin("delete this study log")) return;
 
-        if (confirm("⚠️ Are you sure you want to delete this log?")) {
-            await db.collection("jee_logs").doc(docId).delete();
-            alert("🗑️ Log deleted!");
-        }
+        await db.collection("jee_logs").doc(docId).delete();
     };
 
-    // Scoreboard
-    document.getElementById('scoreForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const p = parseInt(document.getElementById('scoreP').value, 10);
-        const c = parseInt(document.getElementById('scoreC').value, 10);
-        const m = parseInt(document.getElementById('scoreM').value, 10);
+    window.editOwnScore = async function(docId, owner, oldTitle, oldP, oldC, oldM) {
+        if (currentLoggedInUser !== owner) return;
+        if (!confirmActionWithPin("edit this mock score")) return;
 
-        await db.collection("jee_mock_scores").add({
-            student: loggedInUser,
-            testTitle: document.getElementById('testTitle').value,
-            physics: p,
-            chemistry: c,
-            math: m,
-            total: p + c + m,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        let newTitle = prompt("✏️ Update test title:", oldTitle);
+        if (newTitle === null) return;
+        let newP = parseInt(prompt("⚛️ Physics score (/100):", oldP) || 0, 10);
+        let newC = parseInt(prompt("🧪 Chemistry score (/100):", oldC) || 0, 10);
+        let newM = parseInt(prompt("📐 Math score (/100):", oldM) || 0, 10);
+
+        await db.collection("jee_mock_scores").doc(docId).update({
+            testTitle: newTitle,
+            physics: newP,
+            chemistry: newC,
+            math: newM,
+            total: newP + newC + newM
         });
+    };
 
-        document.getElementById('testTitle').value = '';
-        document.getElementById('scoreP').value = '';
-        document.getElementById('scoreC').value = '';
-        document.getElementById('scoreM').value = '';
-        alert("✅ Mock Test score saved!");
+    window.deleteOwnScore = async function(docId, owner, title) {
+        if (currentLoggedInUser !== owner) return;
+        if (!confirmActionWithPin(`delete score "${title}"`)) return;
+
+        await db.collection("jee_mock_scores").doc(docId).delete();
+    };
+
+    // Presence / Last Seen Listener
+    let loginTimestamps = {};
+    let logTimestamps = {};
+
+    function updateLastSeenDisplay() {
+        ["Pranay", "Pranjal", "Abhigyan"].forEach(name => {
+            const tLogin = loginTimestamps[name];
+            const tLog = logTimestamps[name];
+            let latest = null;
+
+            if (tLogin && tLog) latest = tLogin > tLog ? tLogin : tLog;
+            else latest = tLogin || tLog;
+
+            const el = document.getElementById(`lastSeen${name}`);
+            if (latest) {
+                const formatted = latest.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+                el.innerText = `🕒 Last seen: ${formatted}`;
+            } else {
+                el.innerText = `🕒 Last seen: Offline`;
+            }
+        });
+    }
+
+    db.collection("jee_presence").onSnapshot(snapshot => {
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            if (data.lastLogin) {
+                loginTimestamps[doc.id] = data.lastLogin.toDate();
+            }
+        });
+        updateLastSeenDisplay();
     });
 
-    db.collection("jee_mock_scores").orderBy("timestamp", "desc").limit(10).onSnapshot(snapshot => {
-        const tbody = document.getElementById("scoresTableBody");
-        tbody.innerHTML = '';
-        if (snapshot.empty) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No mock scores posted yet.</td></tr>';
+    // Render Card-Style Dark Group Update Feed based on active filter
+    function renderFilteredLogs() {
+        const container = document.getElementById("feedLogsContainer");
+        container.innerHTML = "";
+
+        const now = new Date();
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(now.getDate() - 7);
+        sevenDaysAgo.setHours(0, 0, 0, 0);
+
+        const filtered = cachedStudyLogs.filter(item => {
+            if (activeFeedFilter === "today") return item.dateObj >= todayStart;
+            if (activeFeedFilter === "week") return item.dateObj >= sevenDaysAgo;
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:1.5rem;">No group updates found for this timeframe.</div>`;
             return;
         }
+
+        filtered.slice(0, 35).forEach(item => {
+            const { id, student, subject, rawAct, hours, qs, topic, details, dateObj, isMobile } = item;
+
+            let subClass = "fb-phy";
+            if (subject === "Chemistry") subClass = "fb-chem";
+            else if (subject === "Math" || subject === "Mathematics") subClass = "fb-math";
+            else if (subject === "General" || isMobile) subClass = "fb-mob";
+
+            const topicSafe = (topic || "General").replace(/'/g, "\\'");
+            const detailsSafe = (details || "").replace(/'/g, "\\'");
+            const timeStr = dateObj.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+            const isOwner = (currentLoggedInUser === student);
+            const actionHtml = isOwner
+                ? `<div style="display:flex; gap:6px; margin-top:4px;">
+                       <button class="btn-edit" onclick="editOwnLog('${id}', '${student}', '${hours}', '${topicSafe}', '${detailsSafe}', '${qs}')">✏️ Edit</button>
+                       <button class="btn-delete" onclick="deleteOwnLog('${id}', '${student}')">🗑️ Delete</button>
+                   </div>`
+                : "";
+
+            const card = document.createElement("div");
+            card.className = "feed-item-card";
+            card.innerHTML = `
+                <div class="feed-left">
+                    <div class="feed-user-hours">${student} — ${hours} hrs</div>
+                    <div class="feed-topic-line">📘 ${topic || "General"}</div>
+                    ${details ? `<div class="feed-details-line">📝 ${details}</div>` : ""}
+                    <div class="feed-time-line">🕒 ${timeStr}</div>
+                </div>
+                <div class="feed-right">
+                    <div class="feed-badges">
+                        <span class="f-badge ${subClass}">${subject}</span>
+                        <span class="f-badge fb-act">${rawAct}</span>
+                        ${qs > 0 ? `<span class="f-badge fb-qs">🎯 ${qs} Qs</span>` : ""}
+                    </div>
+                    ${actionHtml}
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // Render Card-Style Mock Scores Feed
+    function renderMockScoresFeed() {
+        const container = document.getElementById("feedScoresContainer");
+        container.innerHTML = "";
+
+        if (cachedMockScores.length === 0) {
+            container.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:1.5rem;">No mock test scores logged yet.</div>`;
+            return;
+        }
+
+        cachedMockScores.forEach(item => {
+            const { id, student, testTitle, physics, chemistry, math, total, dateObj } = item;
+            const dateStr = dateObj.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+            const titleSafe = (testTitle || "").replace(/'/g, "\\'");
+            const isOwner = (currentLoggedInUser === student);
+
+            const actionHtml = isOwner
+                ? `<div style="display:flex; gap:6px; margin-top:4px;">
+                       <button class="btn-edit" onclick="editOwnScore('${id}', '${student}', '${titleSafe}', '${physics}', '${chemistry}', '${math}')">✏️ Edit</button>
+                       <button class="btn-delete" onclick="deleteOwnScore('${id}', '${student}', '${titleSafe}')">🗑️ Delete</button>
+                   </div>`
+                : "";
+
+            const card = document.createElement("div");
+            card.className = "feed-item-card";
+            card.innerHTML = `
+                <div class="feed-left">
+                    <div class="feed-user-hours">${student} — ${testTitle}</div>
+                    <div class="feed-details-line">⚛️ Phy: <b>${physics}</b> &nbsp;|&nbsp; 🧪 Chem: <b>${chemistry}</b> &nbsp;|&nbsp; 📐 Math: <b>${math}</b></div>
+                    <div class="feed-time-line">📅 ${dateStr}</div>
+                </div>
+                <div class="feed-right">
+                    <div class="feed-badges">
+                        <span class="f-badge fb-score">🏆 ${total} / 300</span>
+                    </div>
+                    ${actionHtml}
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // Real-time Study Logs, Trio Cards & Weekly Spotlight (Mon - Sun) Updater
+    db.collection("jee_logs").orderBy("timestamp", "desc").onSnapshot(snapshot => {
+        const totalSelfStats = { "Pranay": 0, "Pranjal": 0, "Abhigyan": 0 };
+
+        // Start of current week (Monday 00:00:00)
+        const startOfWeek = new Date();
+        const day = startOfWeek.getDay();
+        const diff = (day === 0 ? 6 : day - 1);
+        startOfWeek.setDate(startOfWeek.getDate() - diff);
+        startOfWeek.setHours(0, 0, 0, 0);
+
+        const weeklyStats = {
+            "Pranay": { study: 0, qs: 0, screen: 0 },
+            "Pranjal": { study: 0, qs: 0, screen: 0 },
+            "Abhigyan": { study: 0, qs: 0, screen: 0 }
+        };
+
+        logTimestamps = {};
+        cachedStudyLogs = [];
+
         snapshot.forEach(doc => {
             const d = doc.data();
-            const dateStr = d.timestamp ? d.timestamp.toDate().toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Today';
-            const row = document.createElement("tr");
-            row.innerHTML = `
-                <td>${dateStr}</td>
-                <td><strong style="color:#2563eb;">${d.student}</strong></td>
-                <td>${d.testTitle}</td>
-                <td>${d.physics}</td>
-                <td>${d.chemistry}</td>
-                <td>${d.math}</td>
-                <td><strong style="color:#16a34a;">${d.total} / 300</strong></td>
-            `;
-            tbody.appendChild(row);
+            const student = d.student;
+            if (!["Pranay", "Pranjal", "Abhigyan"].includes(student)) return;
+
+            const hours = parseFloat(d.studyHours || d.hours || 0);
+            const qs = parseInt(d.questionsSolved || 0, 10);
+            const rawAct = d.activityType || d.activity || "Study";
+            const act = rawAct.toLowerCase();
+            const dateObj = d.timestamp ? d.timestamp.toDate() : new Date();
+
+            const isMobile = act.includes("mobile");
+            const isLecture = act.includes("lecture");
+
+            if (!logTimestamps[student]) {
+                logTimestamps[student] = dateObj;
+            }
+
+            if (!isMobile && !isLecture) {
+                totalSelfStats[student] += hours;
+            }
+
+            // Weekly Spotlight Calculations (Mon - Sun)
+            if (dateObj >= startOfWeek) {
+                if (isMobile) {
+                    weeklyStats[student].screen += hours;
+                } else if (!isLecture) {
+                    weeklyStats[student].study += hours;
+                    weeklyStats[student].qs += qs;
+                }
+            }
+
+            cachedStudyLogs.push({
+                id: doc.id,
+                student,
+                subject: d.subject || "General",
+                rawAct,
+                hours,
+                qs,
+                topic: d.topic || "General",
+                details: d.details || "",
+                dateObj,
+                isMobile
+            });
         });
+
+        // Update 3 Clean Trio Cards
+        ["Pranay", "Pranjal", "Abhigyan"].forEach(name => {
+            document.getElementById(`total${name}`).innerText = `${totalSelfStats[name].toFixed(1)} hrs`;
+        });
+        updateLastSeenDisplay();
+
+        // Update Weekly Spotlight Winners
+        const membersList = ["Pranay", "Pranjal", "Abhigyan"];
+
+        let studyLeader = membersList.reduce((a, b) => weeklyStats[a].study >= weeklyStats[b].study ? a : b);
+        document.getElementById("spotStudyWinner").innerText = studyLeader;
+        document.getElementById("spotStudyVal").innerText = `${weeklyStats[studyLeader].study.toFixed(1)} hrs`;
+
+        let qsLeader = membersList.reduce((a, b) => weeklyStats[a].qs >= weeklyStats[b].qs ? a : b);
+        document.getElementById("spotQsWinner").innerText = qsLeader;
+        document.getElementById("spotQsVal").innerText = `${weeklyStats[qsLeader].qs} Qs`;
+
+        let screenHero = membersList.reduce((a, b) => weeklyStats[a].screen <= weeklyStats[b].screen ? a : b);
+        document.getElementById("spotScreenWinner").innerText = screenHero;
+        document.getElementById("spotScreenVal").innerText = `${weeklyStats[screenHero].screen.toFixed(1)} hrs`;
+
+        if (activeFeedFilter !== "scores") {
+            renderFilteredLogs();
+        }
+    });
+
+    // Real-time Mock Scores Listener
+    db.collection("jee_mock_scores").orderBy("timestamp", "desc").limit(35).onSnapshot(snapshot => {
+        cachedMockScores = [];
+        snapshot.forEach(doc => {
+            const d = doc.data();
+            if (!["Pranay", "Pranjal", "Abhigyan"].includes(d.student)) return;
+            cachedMockScores.push({
+                id: doc.id,
+                student: d.student,
+                testTitle: d.testTitle || "Mock Test",
+                physics: d.physics || 0,
+                chemistry: d.chemistry || 0,
+                math: d.math || 0,
+                total: d.total || 0,
+                dateObj: d.timestamp ? d.timestamp.toDate() : new Date()
+            });
+        });
+
+        if (activeFeedFilter === "scores") {
+            renderMockScoresFeed();
+        }
     });
 </script>
 </body>
