@@ -2,8 +2,8 @@ name: Weekly Sunday Report Card
 
 on:
   schedule:
-    # 15:30 UTC = 9:00 PM IST (Every Sunday)
-    - cron: '30 15 * * 0'
+    # 03:30 UTC = 9:00 AM IST (Every Sunday)
+    - cron: '30 3 * * 0'
   workflow_dispatch:
 
 jobs:
@@ -44,12 +44,10 @@ jobs:
 
             const snapshot = await db.collection("jee_logs").get();
             
-            // Chaaron students included hain
             let weeklyStats = {
               "Pranay": { theory: 0, practice: 0, revision: 0, qs: 0, lectures: 0, mobile: 0 },
               "Abhigyan": { theory: 0, practice: 0, revision: 0, qs: 0, lectures: 0, mobile: 0 },
-              "Pranjal": { theory: 0, practice: 0, revision: 0, qs: 0, lectures: 0, mobile: 0 },
-              "Aayush": { theory: 0, practice: 0, revision: 0, lectures: 0, qs: 0, mobile: 0 }
+              "Pranjal": { theory: 0, practice: 0, revision: 0, qs: 0, lectures: 0, mobile: 0 }
             };
 
             snapshot.forEach(doc => {
@@ -57,7 +55,7 @@ jobs:
               const student = d.student;
               const logDate = d.timestamp ? d.timestamp.toDate() : new Date();
               const hours = parseFloat(d.studyHours || d.hours || 0);
-              const qs = parseInt(d.questionsSolved || 0, 10);
+              const qs = parseInt(d.questionsSolved ? d.questionsSolved : 0, 10);
               const act = (d.activityType || d.activity || "").toLowerCase();
 
               if (logDate >= startOfWeek && weeklyStats[student]) {
