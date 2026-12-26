@@ -22,7 +22,7 @@
             font-family: system-ui, -apple-system, sans-serif;
             background: var(--bg-gradient);
             color: var(--text-main);
-            padding: 4.5rem 1.25rem 2rem 1.25rem;
+            padding: 4.5rem 1.25rem 2.5rem 1.25rem;
             min-height: 100vh;
         }
         .container { max-width: 1180px; margin: 0 auto; }
@@ -53,7 +53,49 @@
             margin-right: 6px;
         }
 
-        /* Designed PIN Lock Screen & Admin Modal */
+        /* UPDATE DONE TOAST BANNER */
+        .update-toast {
+            position: fixed;
+            top: 56px;
+            right: 18px;
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1.5px solid #22c55e;
+            border-radius: 12px;
+            padding: 12px 16px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+            z-index: 9500;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            max-width: 340px;
+            animation: slideInRight 0.3s ease;
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .update-toast-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #4ade80;
+        }
+        .update-toast-desc {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+        .toast-close-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .toast-close-btn:hover { color: #ffffff; }
+
+        /* Designed PIN Lock Screen & Modals */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -70,7 +112,7 @@
             border-radius: 20px;
             padding: 2rem 1.75rem;
             width: 100%;
-            max-width: 380px;
+            max-width: 400px;
             text-align: center;
             box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
             border: 1px solid #e2e8f0;
@@ -148,7 +190,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
             flex-wrap: wrap;
             gap: 12px;
         }
@@ -166,8 +208,21 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
+        .version-badge {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .version-badge:hover { transform: scale(1.04); }
         .user-pill {
             background: #ffffff;
             border: 1px solid #cbd5e1;
@@ -177,20 +232,43 @@
             font-weight: 700;
             color: #0f172a;
         }
-        .btn-admin {
-            background: #0f172a;
-            color: #38bdf8;
-            border: 1px solid #334155;
-            padding: 8px 16px;
-            border-radius: 9px;
-            font-size: 0.85rem;
+
+        /* GITHUB-STYLE TOP NAVIGATION BAR */
+        .github-nav-bar {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid #cbd5e1;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0;
+            overflow-x: auto;
+        }
+        .gh-tab-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 10px 16px;
+            font-size: 0.92rem;
             font-weight: 700;
+            color: #475569;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: -2px;
+            white-space: nowrap;
             transition: all 0.2s;
         }
-        .btn-admin:hover { background: #1e293b; color: #ffffff; }
+        .gh-tab-btn:hover {
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px 8px 0 0;
+        }
+        .gh-tab-btn.active {
+            color: #0f172a;
+            border-bottom-color: #ea580c;
+        }
 
-        /* 2. ULTRA-CLEAN TRIO CARDS: ONLY PHOTO, NAME, HOURS & LAST SEEN */
+        /* 2. ULTRA-CLEAN TRIO CARDS + WEEKLY TARGET BAR */
         .trio-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -207,20 +285,25 @@
             padding: 1.25rem 1.35rem;
             box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
             display: flex;
-            align-items: center;
-            justify-content: space-between;
+            flex-direction: column;
             gap: 12px;
             transition: transform 0.2s;
         }
         .member-card:hover { transform: translateY(-2px); }
+        .member-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
         .member-profile {
             display: flex;
             align-items: center;
             gap: 12px;
         }
         .member-avatar {
-            width: 54px;
-            height: 54px;
+            width: 52px;
+            height: 52px;
             border-radius: 50%;
             object-fit: cover;
             border: 2.5px solid #cbd5e1;
@@ -228,51 +311,139 @@
             flex-shrink: 0;
         }
         .member-name {
-            font-size: 1.2rem;
+            font-size: 1.18rem;
             font-weight: 800;
             color: #0f172a;
             line-height: 1.2;
         }
         .last-seen {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             color: var(--text-muted);
             font-weight: 600;
-            margin-top: 4px;
+            margin-top: 3px;
         }
         .member-hours-box {
             text-align: right;
             background: #f8fafc;
-            padding: 8px 14px;
-            border-radius: 12px;
+            padding: 7px 12px;
+            border-radius: 10px;
             border: 1px solid #e2e8f0;
             flex-shrink: 0;
         }
         .member-hours-box span {
             display: block;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
         }
         .member-hours-box strong {
-            font-size: 1.35rem;
+            font-size: 1.25rem;
             font-weight: 800;
         }
+        /* Weekly Target Progress Bar inside Trio Card */
+        .target-bar-wrap {
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 9px;
+        }
+        .target-bar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+        .target-edit-btn {
+            background: none;
+            border: none;
+            color: #2563eb;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .target-track {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .target-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
 
-        /* 3. WEEKLY SPOTLIGHT (MON - SUN) CARD */
+        /* 3. PCM BALANCE METER & NEGLECT ALERT */
+        .pcm-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.15rem 1.4rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+        .pcm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .pcm-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .pcm-stacked-bar {
+            display: flex;
+            height: 14px;
+            width: 100%;
+            border-radius: 99px;
+            overflow: hidden;
+            background: #e2e8f0;
+            margin-bottom: 8px;
+        }
+        .pcm-seg-p { background: #ea580c; transition: width 0.4s ease; }
+        .pcm-seg-c { background: #16a34a; transition: width 0.4s ease; }
+        .pcm-seg-m { background: #0284c7; transition: width 0.4s ease; }
+        .pcm-legend {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .neglect-alert {
+            margin-top: 8px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 7px 11px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: none;
+        }
+
+        /* 4. WEEKLY SPOTLIGHT (MON - SUN) CARD */
         .spotlight-card {
             background: var(--card-bg);
             border: 1px solid var(--border-subtle);
             border-radius: 16px;
-            padding: 1.25rem 1.5rem;
+            padding: 1.2rem 1.4rem;
             margin-bottom: 1.5rem;
             box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
         }
         .spotlight-title {
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 800;
             color: #0f172a;
-            margin-bottom: 0.9rem;
+            margin-bottom: 0.85rem;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -289,7 +460,7 @@
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 12px 14px;
+            padding: 11px 14px;
         }
         .spot-label {
             font-size: 0.72rem;
@@ -300,7 +471,7 @@
             margin-bottom: 4px;
         }
         .spot-winner {
-            font-size: 1.15rem;
+            font-size: 1.12rem;
             font-weight: 800;
             color: #0f172a;
         }
@@ -392,7 +563,7 @@
         .btn-study { background: linear-gradient(90deg, #2563eb, #0284c7); color: white; }
         .btn-mock { background: linear-gradient(90deg, #16a34a, #059669); color: white; }
 
-        /* 4. DARK CARD-STYLE GROUP UPDATE FEED & MOCK SCORES (LIKE PHOTO) */
+        /* DARK CARD-STYLE GROUP UPDATE FEED & MOCK SCORES */
         .dark-feed-card {
             background: #090d16;
             color: #f8fafc;
@@ -443,8 +614,6 @@
             border-color: #16a34a;
             box-shadow: 0 0 12px rgba(22, 163, 74, 0.45);
         }
-
-        /* Individual Feed Item Cards (Matching Photo Layout) */
         .feed-list {
             display: flex;
             flex-direction: column;
@@ -498,7 +667,7 @@
         .feed-right {
             display: flex;
             flex-direction: column;
-            align-items: flex-end;
+       align-items: flex-end;
             gap: 8px;
         }
         .feed-badges {
@@ -542,6 +711,21 @@
             font-weight: 700;
             cursor: pointer;
         }
+
+        /* Lecture Checklist Status Pills */
+        .lec-status-btn {
+            border: none;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .lec-status-btn:hover { transform: scale(1.05); }
+        .lec-pending { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .lec-backlog { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .lec-done { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     </style>
 </head>
 <body>
@@ -550,6 +734,29 @@
 <div class="motivation-ribbon">
     <span>🔥 DAILY FOCUS:</span>
     <div id="motivationQuoteText">"Every solved DPP today is one rank closer to IIT Bombay. Stay locked in!"</div>
+</div>
+
+<!-- UPDATE DONE TOAST BANNER (Shows automatically when APP_VERSION changes) -->
+<div id="updateToast" class="update-toast">
+    <div>
+        <div id="updateToastTitle" class="update-toast-title">✅ Update Done — v2.5 Live!</div>
+        <div id="updateToastDesc" class="update-toast-desc">Added Lecture Checklist, Weekly Targets & PCM Balance Meter.</div>
+    </div>
+    <button class="toast-close-btn" onclick="dismissUpdateToast()" title="Dismiss">✖</button>
+</div>
+
+<!-- CHANGELOG / WHAT'S NEW MODAL -->
+<div id="changelogModal" class="modal-overlay" style="display:none;">
+    <div class="auth-box" style="text-align:left;">
+        <h2 style="text-align:center;">✨ Website Updates</h2>
+        <p style="text-align:center; margin-bottom:1rem;">Latest version: <strong id="modalVersionLabel" style="color:#16a34a;">v2.5</strong></p>
+        <ul style="margin-left:18px; font-size:0.84rem; color:#334155; line-height:1.65; margin-bottom:1.25rem;">
+            <li><b>v2.5 (Latest):</b> GitHub-style Top Tabs, 📚 Lecture Checklist, Weekly Target Progress Bars, ⚖️ PCM Balance Meter & Update Notification Badge.</li>
+            <li><b>v2.4:</b> Weekly Spotlight (Mon-Sun), Dark Group Update Feed cards & PIN-protected Edit/Delete.</li>
+            <li><b>v2.3:</b> Removed Aayush, set Telegram Weekly Report to Sunday 11:00 PM IST.</li>
+        </ul>
+        <button class="btn-auth-primary" onclick="closeChangelogModal()">Got it! Close</button>
+    </div>
 </div>
 
 <!-- 1. DESIGNED MEMBER PIN LOGIN SCREEN (No Guest Option) -->
@@ -592,211 +799,357 @@
             <p>Pranay • Pranjal • Abhigyan — Mission JEE</p>
         </div>
         <div class="header-actions">
+            <button id="versionBadgeBtn" class="version-badge" onclick="openChangelogModal()">✨ Updated v2.5</button>
             <span id="loggedUserBadge" class="user-pill">👤 Verifying...</span>
-            <button class="btn-admin" onclick="openAdminModal()">🛠️ Admin Panel</button>
         </div>
     </div>
 
-    <!-- BENTO ROW 1: ULTRA-CLEAN TRIO CARDS (ONLY PHOTO, NAME, HOURS & LAST SEEN) -->
-    <div class="trio-grid">
-        <!-- Pranay -->
-        <div class="member-card" style="border-top: 4px solid #2563eb;">
-            <div class="member-profile">
-                <img src="pranay.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Pranay&background=2563eb&color=fff&bold=true'" alt="Pranay" class="member-avatar">
-                <div>
-                    <div class="member-name">Pranay</div>
-                    <div id="lastSeenPranay" class="last-seen">🕒 Last seen: Checking...</div>
+    <!-- GITHUB-STYLE TOP NAVIGATION BAR -->
+    <div class="github-nav-bar">
+        <button id="navTabDashboard" class="gh-tab-btn active" onclick="switchMainView('dashboard')">🏠 Dashboard</button>
+        <button id="navTabLectures" class="gh-tab-btn" onclick="switchMainView('lectures')">📚 Lecture Checklist</button>
+        <button class="gh-tab-btn" onclick="openAdminModal()">🛠️ Admin Panel</button>
+    </div>
+
+    <!-- VIEW 1: MAIN DASHBOARD -->
+    <div id="mainDashboardView">
+        <!-- BENTO ROW 1: TRIO CARDS (PHOTO, NAME, HOURS, LAST SEEN & WEEKLY TARGET BAR) -->
+        <div class="trio-grid">
+            <!-- Pranay -->
+            <div class="member-card" style="border-top: 4px solid #2563eb;">
+                <div class="member-card-top">
+                    <div class="member-profile">
+                        <img src="pranay.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Pranay&background=2563eb&color=fff&bold=true'" alt="Pranay" class="member-avatar">
+                        <div>
+                            <div class="member-name">Pranay</div>
+                            <div id="lastSeenPranay" class="last-seen">🕒 Last seen: Checking...</div>
+                        </div>
+                    </div>
+                    <div class="member-hours-box">
+                        <span>Study Hours</span>
+                        <strong id="totalPranay" style="color:#2563eb;">0.0h</strong>
+                    </div>
+                </div>
+                <div class="target-bar-wrap">
+                    <div class="target-bar-header">
+                        <span id="targetTextPranay">Weekly Goal: 0.0 / 40h (0%)</span>
+                        <button id="targetBtnPranay" class="target-edit-btn" style="display:none;" onclick="editWeeklyTarget('Pranay')">Set Target</button>
+                    </div>
+                    <div class="target-track"><div id="targetFillPranay" class="target-fill" style="width:0%; background:#2563eb;"></div></div>
                 </div>
             </div>
-            <div class="member-hours-box">
-                <span>Study Hours</span>
-                <strong id="totalPranay" style="color:#2563eb;">0.0h</strong>
+
+            <!-- Pranjal -->
+            <div class="member-card" style="border-top: 4px solid #ea580c;">
+                <div class="member-card-top">
+                    <div class="member-profile">
+                        <img src="pranjal.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Pranjal&background=ea580c&color=fff&bold=true'" alt="Pranjal" class="member-avatar">
+                        <div>
+                            <div class="member-name">Pranjal</div>
+                            <div id="lastSeenPranjal" class="last-seen">🕒 Last seen: Checking...</div>
+                        </div>
+                    </div>
+                    <div class="member-hours-box">
+                        <span>Study Hours</span>
+                        <strong id="totalPranjal" style="color:#ea580c;">0.0h</strong>
+                    </div>
+                </div>
+                <div class="target-bar-wrap">
+                    <div class="target-bar-header">
+                        <span id="targetTextPranjal">Weekly Goal: 0.0 / 40h (0%)</span>
+                        <button id="targetBtnPranjal" class="target-edit-btn" style="display:none; color:#ea580c;" onclick="editWeeklyTarget('Pranjal')">Set Target</button>
+                    </div>
+                    <div class="target-track"><div id="targetFillPranjal" class="target-fill" style="width:0%; background:#ea580c;"></div></div>
+                </div>
+            </div>
+
+            <!-- Abhigyan -->
+            <div class="member-card" style="border-top: 4px solid #16a34a;">
+                <div class="member-card-top">
+                    <div class="member-profile">
+                        <img src="abhigyan.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Abhigyan&background=16a34a&color=fff&bold=true'" alt="Abhigyan" class="member-avatar">
+                        <div>
+                            <div class="member-name">Abhigyan</div>
+                            <div id="lastSeenAbhigyan" class="last-seen">🕒 Last seen: Checking...</div>
+                        </div>
+                    </div>
+                    <div class="member-hours-box">
+                        <span>Study Hours</span>
+                        <strong id="totalAbhigyan" style="color:#16a34a;">0.0h</strong>
+                    </div>
+                </div>
+                <div class="target-bar-wrap">
+                    <div class="target-bar-header">
+                        <span id="targetTextAbhigyan">Weekly Goal: 0.0 / 40h (0%)</span>
+                        <button id="targetBtnAbhigyan" class="target-edit-btn" style="display:none; color:#16a34a;" onclick="editWeeklyTarget('Abhigyan')">Set Target</button>
+                    </div>
+                    <div class="target-track"><div id="targetFillAbhigyan" class="target-fill" style="width:0%; background:#16a34a;"></div></div>
+                </div>
             </div>
         </div>
 
-        <!-- Pranjal -->
-        <div class="member-card" style="border-top: 4px solid #ea580c;">
-            <div class="member-profile">
-                <img src="pranjal.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Pranjal&background=ea580c&color=fff&bold=true'" alt="Pranjal" class="member-avatar">
-                <div>
-                    <div class="member-name">Pranjal</div>
-                    <div id="lastSeenPranjal" class="last-seen">🕒 Last seen: Checking...</div>
-                </div>
+        <!-- PCM BALANCE METER & SUBJECT NEGLECT ALERT -->
+        <div class="pcm-card">
+            <div class="pcm-header">
+                <div class="pcm-title">⚖️ Your PCM Balance Meter (Pure Self-Study)</div>
+                <div id="pcmUserLabel" style="font-size:0.78rem; color:#64748b; font-weight:700;">All-Time Distribution</div>
             </div>
-            <div class="member-hours-box">
-                <span>Study Hours</span>
-                <strong id="totalPranjal" style="color:#ea580c;">0.0h</strong>
+            <div class="pcm-stacked-bar">
+                <div id="pcmSegP" class="pcm-seg-p" style="width:33.3%;"></div>
+                <div id="pcmSegC" class="pcm-seg-c" style="width:33.3%;"></div>
+                <div id="pcmSegM" class="pcm-seg-m" style="width:33.4%;"></div>
+            </div>
+            <div class="pcm-legend">
+                <span style="color:#ea580c;">⚛️ Physics: <span id="pcmPctP">0%</span></span>
+                <span style="color:#16a34a;">🧪 Chemistry: <span id="pcmPctC">0%</span></span>
+                <span style="color:#0284c7;">📐 Math: <span id="pcmPctM">0%</span></span>
+            </div>
+            <div id="pcmNeglectAlert" class="neglect-alert"></div>
+        </div>
+
+        <!-- WEEKLY SPOTLIGHT (MON - SUN) -->
+        <div class="spotlight-card">
+            <div class="spotlight-title">⚡ Weekly Spotlight (Mon - Sun)</div>
+            <div class="spotlight-grid">
+                <div class="spot-item" style="border-left: 4px solid #2563eb;">
+                    <div class="spot-label">🏆 Pure Self-Study Leader</div>
+                    <div id="spotStudyWinner" class="spot-winner">-</div>
+                    <div id="spotStudyVal" class="spot-metric" style="color:#2563eb;">0.0 hrs</div>
+                </div>
+                <div class="spot-item" style="border-left: 4px solid #ea580c;">
+                    <div class="spot-label">🎯 Top Question Solver</div>
+                    <div id="spotQsWinner" class="spot-winner">-</div>
+                    <div id="spotQsVal" class="spot-metric" style="color:#ea580c;">0 Qs</div>
+                </div>
+                <div class="spot-item" style="border-left: 4px solid #16a34a;">
+                    <div class="spot-label">🛡️ Lowest Screen Time (Hero)</div>
+                    <div id="spotScreenWinner" class="spot-winner">-</div>
+                    <div id="spotScreenVal" class="spot-metric" style="color:#16a34a;">0.0 hrs</div>
+                </div>
             </div>
         </div>
 
-        <!-- Abhigyan -->
-        <div class="member-card" style="border-top: 4px solid #16a34a;">
-            <div class="member-profile">
-                <img src="abhigyan.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=Abhigyan&background=16a34a&color=fff&bold=true'" alt="Abhigyan" class="member-avatar">
-                <div>
-                    <div class="member-name">Abhigyan</div>
-                    <div id="lastSeenAbhigyan" class="last-seen">🕒 Last seen: Checking...</div>
+        <!-- BENTO ROW 2: STUDY LOG & MOCK SCORE FORMS -->
+        <div class="forms-grid">
+            <!-- Left Card: Log Study Session -->
+            <div class="card">
+                <h2>✍️ Log Study Session</h2>
+                <form onsubmit="submitStudyLog(event)">
+                    <div class="form-row">
+                        <div>
+                            <label>Student</label>
+                            <select id="logStudent" disabled required>
+                                <option value="Pranay">Pranay</option>
+                                <option value="Pranjal">Pranjal</option>
+                                <option value="Abhigyan">Abhigyan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Subject</label>
+                            <select id="logSubject" required>
+                                <option value="Physics">⚛️ Physics</option>
+                                <option value="Chemistry">🧪 Chemistry</option>
+                                <option value="Math">📐 Math</option>
+                                <option value="General">📱 General / Watching Mobile</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div>
+                            <label>Activity Type</label>
+                            <select id="logActivity" onchange="handleActivityChange()" required>
+                                <option value="Question Practice">✍️ Question Practice</option>
+                                <option value="Self Study">📖 Self Study (Theory)</option>
+                                <option value="Revision">🔄 Revision</option>
+                                <option value="Lecture">🎥 Lecture</option>
+                                <option value="Watching Mobile">📱 Watching Mobile</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Duration (Hours)</label>
+                            <input type="number" id="logHours" step="0.1" min="0.1" max="16" placeholder="e.g. 2.5" required>
+                        </div>
+                        <div id="questionsFieldWrapper">
+                            <label>Questions Solved</label>
+                            <input type="number" id="logQuestions" min="0" placeholder="e.g. 45" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div>
+                            <label id="topicLabel">Chapter / Topic</label>
+                            <input type="text" id="logTopic" placeholder="e.g. Rotational Motion" required>
+                        </div>
+                        <div>
+                            <label id="detailsLabel">Details / Source (Optional)</label>
+                            <input type="text" id="logDetails" placeholder="e.g. Mission Jeet DPP + PYQs">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit btn-study">💾 Save Study Log</button>
+                </form>
+            </div>
+
+            <!-- Right Card: Log Mock Test Score -->
+            <div class="card">
+                <h2>🎯 Log Mock / AITS Score</h2>
+                <form onsubmit="submitMockScore(event)">
+                    <div class="form-row">
+                        <div>
+                            <label>Student</label>
+                            <select id="mockStudent" disabled required>
+                                <option value="Pranay">Pranay</option>
+                                <option value="Pranjal">Pranjal</option>
+                                <option value="Abhigyan">Abhigyan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Test Name</label>
+                            <input type="text" id="mockTitle" placeholder="e.g. AITS Minor Test 04" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div>
+                            <label>⚛️ Physics (/100)</label>
+                            <input type="number" id="mockPhysics" min="-25" max="100" placeholder="0" required>
+                        </div>
+                        <div>
+                            <label>🧪 Chemistry (/100)</label>
+                            <input type="number" id="mockChemistry" min="-25" max="100" placeholder="0" required>
+                        </div>
+                        <div>
+                            <label>📐 Math (/100)</label>
+                            <input type="number" id="mockMath" min="-25" max="100" placeholder="0" required>
+                        </div>
+                    </div>
+
+                    <div style="background:#f8fafc; padding:10px; border-radius:8px; border:1px dashed #cbd5e1; margin-bottom:10px; font-size:0.82rem; color:var(--text-muted); text-align:center;">
+                        Total score (/300) will be calculated automatically upon saving.
+                    </div>
+
+                    <button type="submit" class="btn-submit btn-mock">🏆 Submit Test Score</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- BENTO ROW 3: BLACK CARD-STYLE GROUP UPDATE FEED & MOCK SCORES -->
+        <div class="dark-feed-card">
+            <div class="feed-top-bar">
+                <div class="feed-heading">Group Update Feed</div>
+                <div class="filter-pills">
+                    <button id="pillAllTime" class="pill-btn active" onclick="setFeedFilter('all')">All Time</button>
+                    <button id="pillToday" class="pill-btn" onclick="setFeedFilter('today')">Today</button>
+                    <button id="pillLast7" class="pill-btn" onclick="setFeedFilter('week')">Last 7 Days</button>
+                    <button id="pillScores" class="pill-btn mock-tab" onclick="setFeedFilter('scores')">🎯 Mock Scores</button>
                 </div>
             </div>
-            <div class="member-hours-box">
-                <span>Study Hours</span>
-                <strong id="totalAbhigyan" style="color:#16a34a;">0.0h</strong>
+
+            <div id="feedLogsContainer" class="feed-list">
+                <div style="text-align:center; color:#94a3b8; padding:1.5rem;">Loading live group updates...</div>
+            </div>
+
+            <div id="feedScoresContainer" class="feed-list" style="display:none;">
+                <div style="text-align:center; color:#94a3b8; padding:1.5rem;">Loading mock test scores...</div>
             </div>
         </div>
     </div>
 
-    <!-- WEEKLY SPOTLIGHT (MON - SUN) -->
-    <div class="spotlight-card">
-        <div class="spotlight-title">⚡ Weekly Spotlight (Mon - Sun)</div>
-        <div class="spotlight-grid">
-            <div class="spot-item" style="border-left: 4px solid #2563eb;">
-                <div class="spot-label">🏆 Pure Self-Study Leader</div>
-                <div id="spotStudyWinner" class="spot-winner">-</div>
-                <div id="spotStudyVal" class="spot-metric" style="color:#2563eb;">0.0 hrs</div>
-            </div>
-            <div class="spot-item" style="border-left: 4px solid #ea580c;">
-                <div class="spot-label">🎯 Top Question Solver</div>
-                <div id="spotQsWinner" class="spot-winner">-</div>
-                <div id="spotQsVal" class="spot-metric" style="color:#ea580c;">0 Qs</div>
-            </div>
-            <div class="spot-item" style="border-left: 4px solid #16a34a;">
-                <div class="spot-label">🛡️ Lowest Screen Time (Hero)</div>
-                <div id="spotScreenWinner" class="spot-winner">-</div>
-                <div id="spotScreenVal" class="spot-metric" style="color:#16a34a;">0.0 hrs</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- BENTO ROW 2: STUDY LOG & MOCK SCORE FORMS -->
-    <div class="forms-grid">
-        <!-- Left Card: Log Study Session -->
-        <div class="card">
-            <h2>✍️ Log Study Session</h2>
-            <form onsubmit="submitStudyLog(event)">
+    <!-- VIEW 2: LECTURE CHECKLIST -->
+    <div id="lectureChecklistView" style="display:none;">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <h2>➕ Add Chapter / Lecture to Checklist</h2>
+            <form onsubmit="addLectureChapter(event)">
                 <div class="form-row">
                     <div>
-                        <label>Student</label>
-                        <select id="logStudent" disabled required>
-                            <option value="Pranay">Pranay</option>
-                            <option value="Pranjal">Pranjal</option>
-                            <option value="Abhigyan">Abhigyan</option>
-                        </select>
-                    </div>
-                    <div>
                         <label>Subject</label>
-                        <select id="logSubject" required>
+                        <select id="lecSub" required>
                             <option value="Physics">⚛️ Physics</option>
                             <option value="Chemistry">🧪 Chemistry</option>
                             <option value="Math">📐 Math</option>
-                            <option value="General">📱 General / Watching Mobile</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row-3">
-                    <div>
-                        <label>Activity Type</label>
-                        <select id="logActivity" onchange="handleActivityChange()" required>
-                            <option value="Question Practice">✍️ Question Practice</option>
-                            <option value="Self Study">📖 Self Study (Theory)</option>
-                            <option value="Revision">🔄 Revision</option>
-                            <option value="Lecture">🎥 Lecture</option>
-                            <option value="Watching Mobile">📱 Watching Mobile</option>
                         </select>
                     </div>
                     <div>
-                        <label>Duration (Hours)</label>
-                        <input type="number" id="logHours" step="0.1" min="0.1" max="16" placeholder="e.g. 2.5" required>
-                    </div>
-                    <div id="questionsFieldWrapper">
-                        <label>Questions Solved</label>
-                        <input type="number" id="logQuestions" min="0" placeholder="e.g. 45" value="0">
+                        <label>Chapter / Lecture Name</label>
+                        <input type="text" id="lecTitle" placeholder="e.g. IUPAC Nomenclature / Rotational Motion" required>
                     </div>
                 </div>
-
                 <div class="form-row">
                     <div>
-                        <label id="topicLabel">Chapter / Topic</label>
-                        <input type="text" id="logTopic" placeholder="e.g. Rotational Motion" required>
+                        <label>Total Lectures (Count)</label>
+                        <input type="number" id="lecCount" min="1" placeholder="e.g. 8" value="1" required>
                     </div>
                     <div>
-                        <label id="detailsLabel">Details / Source (Optional)</label>
-                        <input type="text" id="logDetails" placeholder="e.g. Mission Jeet DPP + PYQs">
+                        <label>PW / YouTube Link (Optional)</label>
+                        <input type="url" id="lecLink" placeholder="https://...">
                     </div>
                 </div>
-
-                <button type="submit" class="btn-submit btn-study">💾 Save Study Log</button>
+                <button type="submit" class="btn-submit btn-study">📌 Add to Group Checklist</button>
             </form>
         </div>
 
-        <!-- Right Card: Log Mock Test Score -->
         <div class="card">
-            <h2>🎯 Log Mock / AITS Score</h2>
-            <form onsubmit="submitMockScore(event)">
-                <div class="form-row">
-                    <div>
-                        <label>Student</label>
-                        <select id="mockStudent" disabled required>
-                            <option value="Pranay">Pranay</option>
-                            <option value="Pranjal">Pranjal</option>
-                            <option value="Abhigyan">Abhigyan</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label>Test Name</label>
-                        <input type="text" id="mockTitle" placeholder="e.g. AITS Minor Test 04" required>
-                    </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:1rem;">
+                <h2 style="margin:0;">📚 Mission Jeet Lecture Tracker</h2>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="pill-btn active" onclick="filterLectureSub('All', this)">All</button>
+                    <button class="pill-btn" onclick="filterLectureSub('Physics', this)">⚛️ Physics</button>
+                    <button class="pill-btn" onclick="filterLectureSub('Chemistry', this)">🧪 Chemistry</button>
+                    <button class="pill-btn" onclick="filterLectureSub('Math', this)">📐 Math</button>
                 </div>
-
-                <div class="form-row-3">
-                    <div>
-                        <label>⚛️ Physics (/100)</label>
-                        <input type="number" id="mockPhysics" min="-25" max="100" placeholder="0" required>
-                    </div>
-                    <div>
-                        <label>🧪 Chemistry (/100)</label>
-                        <input type="number" id="mockChemistry" min="-25" max="100" placeholder="0" required>
-                    </div>
-                    <div>
-                        <label>📐 Math (/100)</label>
-                        <input type="number" id="mockMath" min="-25" max="100" placeholder="0" required>
-                    </div>
-                </div>
-
-                <div style="background:#f8fafc; padding:10px; border-radius:8px; border:1px dashed #cbd5e1; margin-bottom:10px; font-size:0.82rem; color:var(--text-muted); text-align:center;">
-                    Total score (/300) will be calculated automatically upon saving.
-                </div>
-
-                <button type="submit" class="btn-submit btn-mock">🏆 Submit Test Score</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- BENTO ROW 3: BLACK CARD-STYLE GROUP UPDATE FEED & MOCK SCORES (LIKE PHOTO) -->
-    <div class="dark-feed-card">
-        <div class="feed-top-bar">
-            <div class="feed-heading">Group Update Feed</div>
-            <div class="filter-pills">
-                <button id="pillAllTime" class="pill-btn active" onclick="setFeedFilter('all')">All Time</button>
-                <button id="pillToday" class="pill-btn" onclick="setFeedFilter('today')">Today</button>
-                <button id="pillLast7" class="pill-btn" onclick="setFeedFilter('week')">Last 7 Days</button>
-                <button id="pillScores" class="pill-btn mock-tab" onclick="setFeedFilter('scores')">🎯 Mock Scores</button>
             </div>
-        </div>
-
-        <!-- Study Logs Feed Cards -->
-        <div id="feedLogsContainer" class="feed-list">
-            <div style="text-align:center; color:#94a3b8; padding:1.5rem;">Loading live group updates...</div>
-        </div>
-
-        <!-- Mock Scores Feed Cards -->
-        <div id="feedScoresContainer" class="feed-list" style="display:none;">
-            <div style="text-align:center; color:#94a3b8; padding:1.5rem;">Loading mock test scores...</div>
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
+                    <thead>
+                        <tr style="background:#f8fafc; border-bottom:2px solid #e2e8f0; text-align:left;">
+                            <th style="padding:10px;">Subject</th>
+                            <th style="padding:10px;">Chapter / Lectures</th>
+                            <th style="padding:10px;">Link</th>
+                            <th style="padding:10px;">Pranay</th>
+                            <th style="padding:10px;">Pranjal</th>
+                            <th style="padding:10px;">Abhigyan</th>
+                            <th style="padding:10px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lectureChecklistBody">
+                        <tr><td colspan="7" style="text-align:center; padding:1rem; color:#64748b;">Loading checklist...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
 
 <script>
+    // =========================================================================
+    // VERSION & UPDATE NOTIFICATION (Just bump APP_VERSION after every update!)
+    // =========================================================================
+    const APP_VERSION = "v2.5";
+    const APP_UPDATE_NOTE = "Added Lecture Checklist, Weekly Target Bars, PCM Balance Meter & Live Update Badge!";
+
+    document.getElementById("versionBadgeBtn").innerText = `✨ Updated ${APP_VERSION}`;
+    document.getElementById("modalVersionLabel").innerText = APP_VERSION;
+
+    if (localStorage.getItem("jee_seen_version") !== APP_VERSION) {
+        document.getElementById("updateToastTitle").innerText = `✅ Update Done — ${APP_VERSION} Live!`;
+        document.getElementById("updateToastDesc").innerText = APP_UPDATE_NOTE;
+        document.getElementById("updateToast").style.display = "flex";
+    }
+
+    window.dismissUpdateToast = function() {
+        localStorage.setItem("jee_seen_version", APP_VERSION);
+        document.getElementById("updateToast").style.display = "none";
+    };
+
+    window.openChangelogModal = function() {
+        document.getElementById("changelogModal").style.display = "flex";
+    };
+    window.closeChangelogModal = function() {
+        document.getElementById("changelogModal").style.display = "none";
+        dismissUpdateToast();
+    };
+
     // Daily Motivation Quotes Rotation for Fixed Ribbon
     const MOTIVATION_QUOTES = [
         '"Discipline is choosing between what you want now and what you want most — IIT awaits!"',
@@ -828,7 +1181,6 @@
         "3890": "Pranjal",
         "5670": "Abhigyan"
     };
-
     const USER_TO_PIN = {
         "Pranay": "4440",
         "Pranjal": "3890",
@@ -837,7 +1189,6 @@
 
     let currentLoggedInUser = sessionStorage.getItem("jee_authenticated_user");
 
-    // Update Last Seen timestamp in Firestore immediately upon login
     async function recordLoginPresence(user) {
         try {
             await db.collection("jee_presence").doc(user).set({
@@ -854,6 +1205,12 @@
         document.getElementById("loggedUserBadge").innerText = `👤 ${user}`;
         document.getElementById("logStudent").value = user;
         document.getElementById("mockStudent").value = user;
+
+        // Show "Set Target" button only for logged-in member's own card
+        ["Pranay", "Pranjal", "Abhigyan"].forEach(name => {
+            const btn = document.getElementById(`targetBtn${name}`);
+            if (btn) btn.style.display = (name === user) ? "inline-block" : "none";
+        });
     }
 
     if (currentLoggedInUser && Object.values(MEMBER_PINS).includes(currentLoggedInUser)) {
@@ -875,25 +1232,42 @@
             await recordLoginPresence(matchedUser);
             renderFilteredLogs();
             renderMockScoresFeed();
+            updatePCMBalanceMeter();
         } else {
             errorBox.style.display = "block";
             document.getElementById("memberPinInput").value = "";
         }
     };
 
-    // Helper: Confirm Member's Own PIN before Edit or Delete
     function confirmActionWithPin(actionLabel) {
         if (!currentLoggedInUser) return false;
         const expectedPin = USER_TO_PIN[currentLoggedInUser];
         const entered = prompt(`🔐 [${currentLoggedInUser}] Enter your 4-digit PIN to confirm ${actionLabel}:`);
         if (entered === null) return false;
-        if (entered.trim() === expectedPin) {
-            return true;
-        } else {
-            alert("❌ Incorrect PIN! Action cancelled.");
-            return false;
-        }
+        if (entered.trim() === expectedPin) return true;
+        alert("❌ Incorrect PIN! Action cancelled.");
+        return false;
     }
+
+    // Main Top Navigation View Switcher
+    window.switchMainView = function(view) {
+        const dashView = document.getElementById("mainDashboardView");
+        const lecView = document.getElementById("lectureChecklistView");
+        const btnDash = document.getElementById("navTabDashboard");
+        const btnLec = document.getElementById("navTabLectures");
+
+        if (view === "dashboard") {
+            dashView.style.display = "block";
+            lecView.style.display = "none";
+            btnDash.classList.add("active");
+            btnLec.classList.remove("active");
+        } else {
+            dashView.style.display = "none";
+            lecView.style.display = "block";
+            btnDash.classList.remove("active");
+            btnLec.classList.add("active");
+        }
+    };
 
     // Admin Panel Access Modal Handlers
     window.openAdminModal = function() {
@@ -902,11 +1276,9 @@
         document.getElementById("adminAccessModal").style.display = "flex";
         document.getElementById("adminPassInput").focus();
     };
-
     window.closeAdminModal = function() {
         document.getElementById("adminAccessModal").style.display = "none";
     };
-
     window.enterMasterAdmin = function(e) {
         e.preventDefault();
         const pass = document.getElementById("adminPassInput").value;
@@ -917,7 +1289,6 @@
             document.getElementById("adminPassError").style.display = "block";
         }
     };
-
     window.enterViewerAdmin = function() {
         sessionStorage.setItem("admin_auth", "viewer");
         window.location.href = "admin.html";
@@ -950,7 +1321,97 @@
         }
     };
 
-    // Feed Filter State ('all', 'today', 'week', 'scores')
+    // Weekly Targets Storage & Updater
+    let memberTargets = { Pranay: 40, Pranjal: 40, Abhigyan: 40 };
+    let lastWeeklyStats = {
+        Pranay: { study: 0, qs: 0, screen: 0 },
+        Pranjal: { study: 0, qs: 0, screen: 0 },
+        Abhigyan: { study: 0, qs: 0, screen: 0 }
+    };
+
+    window.editWeeklyTarget = async function(member) {
+        if (currentLoggedInUser !== member) return;
+        const cur = memberTargets[member] || 40;
+        const val = prompt(`🎯 Set your Weekly Self-Study Target (hours) for ${member}:`, cur);
+        if (val === null) return;
+        const num = parseFloat(val);
+        if (isNaN(num) || num <= 0) return alert("Please enter a valid number of hours.");
+
+        await db.collection("jee_targets").doc(member).set({ weeklyHours: num }, { merge: true });
+    };
+
+    function renderTargetBars() {
+        ["Pranay", "Pranjal", "Abhigyan"].forEach(name => {
+            const done = lastWeeklyStats[name].study || 0;
+            const goal = memberTargets[name] || 40;
+            const pct = Math.min(100, Math.round((done / goal) * 100));
+            const txt = document.getElementById(`targetText${name}`);
+            const fill = document.getElementById(`targetFill${name}`);
+            if (txt) txt.innerText = `Weekly Goal: ${done.toFixed(1)} / ${goal}h (${pct}%)`;
+            if (fill) fill.style.width = `${pct}%`;
+        });
+    }
+
+    db.collection("jee_targets").onSnapshot(snapshot => {
+        snapshot.forEach(doc => {
+            const d = doc.data();
+            if (d.weeklyHours) memberTargets[doc.id] = parseFloat(d.weeklyHours);
+        });
+        renderTargetBars();
+    });
+
+    // PCM Balance Meter & Neglect Alert (< 20%)
+    function updatePCMBalanceMeter() {
+        const user = currentLoggedInUser || "Pranay";
+        document.getElementById("pcmUserLabel").innerText = `${user}'s All-Time Distribution`;
+
+        let p = 0, c = 0, m = 0;
+        cachedStudyLogs.forEach(l => {
+            if (l.student === user && !l.isMobile && !l.rawAct.toLowerCase().includes("lecture")) {
+                if (l.subject === "Physics") p += l.hours;
+                else if (l.subject === "Chemistry") c += l.hours;
+                else if (l.subject === "Math" || l.subject === "Mathematics") m += l.hours;
+            }
+        });
+
+        const total = p + c + m;
+        const alertEl = document.getElementById("pcmNeglectAlert");
+        if (total === 0) {
+            document.getElementById("pcmSegP").style.width = "33.3%";
+            document.getElementById("pcmSegC").style.width = "33.3%";
+            document.getElementById("pcmSegM").style.width = "33.4%";
+            document.getElementById("pcmPctP").innerText = "0%";
+            document.getElementById("pcmPctC").innerText = "0%";
+            document.getElementById("pcmPctM").innerText = "0%";
+            alertEl.style.display = "none";
+            return;
+        }
+
+        const pctP = Math.round((p / total) * 100);
+        const pctC = Math.round((c / total) * 100);
+        const pctM = Math.max(0, 100 - pctP - pctC);
+
+        document.getElementById("pcmSegP").style.width = `${pctP}%`;
+        document.getElementById("pcmSegC").style.width = `${pctC}%`;
+        document.getElementById("pcmSegM").style.width = `${pctM}%`;
+        document.getElementById("pcmPctP").innerText = `${pctP}% (${p.toFixed(1)}h)`;
+        document.getElementById("pcmPctC").innerText = `${pctC}% (${c.toFixed(1)}h)`;
+        document.getElementById("pcmPctM").innerText = `${pctM}% (${m.toFixed(1)}h)`;
+
+        const neglected = [];
+        if (pctP < 20) neglected.push(`Physics (${pctP}%)`);
+        if (pctC < 20) neglected.push(`Chemistry (${pctC}%)`);
+        if (pctM < 20) neglected.push(`Math (${pctM}%)`);
+
+        if (neglected.length > 0) {
+            alertEl.innerText = `⚠️ Subject Neglect Alert: ${neglected.join(", ")} is below 20% of your total PCM study time! Balance it out today.`;
+            alertEl.style.display = "block";
+        } else {
+            alertEl.style.display = "none";
+        }
+    }
+
+    // Feed Filter State
     let activeFeedFilter = "all";
     let cachedStudyLogs = [];
     let cachedMockScores = [];
@@ -989,13 +1450,7 @@
 
         try {
             await db.collection("jee_logs").add({
-                student,
-                subject,
-                activityType,
-                studyHours,
-                questionsSolved,
-                topic,
-                details,
+                student, subject, activityType, studyHours, questionsSolved, topic, details,
                 timestamp: firebase.firestore.FieldValue.serverTimestamp()
             });
             await recordLoginPresence(student);
@@ -1021,12 +1476,7 @@
 
         try {
             await db.collection("jee_mock_scores").add({
-                student,
-                testTitle,
-                physics,
-                chemistry,
-                math,
-                total,
+                student, testTitle, physics, chemistry, math, total,
                 timestamp: firebase.firestore.FieldValue.serverTimestamp()
             });
             await recordLoginPresence(student);
@@ -1044,7 +1494,6 @@
     window.editOwnLog = async function(docId, owner, oldHours, oldTopic, oldDetails, oldQs) {
         if (currentLoggedInUser !== owner) return;
         if (!confirmActionWithPin("edit this study log")) return;
-
         let newHours = prompt("✏️ Update hours:", oldHours);
         if (newHours === null) return;
         let newQs = prompt("🎯 Update questions count:", oldQs);
@@ -1061,18 +1510,14 @@
             details: newDetails
         });
     };
-
     window.deleteOwnLog = async function(docId, owner) {
         if (currentLoggedInUser !== owner) return;
         if (!confirmActionWithPin("delete this study log")) return;
-
         await db.collection("jee_logs").doc(docId).delete();
     };
-
     window.editOwnScore = async function(docId, owner, oldTitle, oldP, oldC, oldM) {
         if (currentLoggedInUser !== owner) return;
         if (!confirmActionWithPin("edit this mock score")) return;
-
         let newTitle = prompt("✏️ Update test title:", oldTitle);
         if (newTitle === null) return;
         let newP = parseInt(prompt("⚛️ Physics score (/100):", oldP) || 0, 10);
@@ -1080,18 +1525,12 @@
         let newM = parseInt(prompt("📐 Math score (/100):", oldM) || 0, 10);
 
         await db.collection("jee_mock_scores").doc(docId).update({
-            testTitle: newTitle,
-            physics: newP,
-            chemistry: newC,
-            math: newM,
-            total: newP + newC + newM
+            testTitle: newTitle, physics: newP, chemistry: newC, math: newM, total: newP + newC + newM
         });
     };
-
     window.deleteOwnScore = async function(docId, owner, title) {
         if (currentLoggedInUser !== owner) return;
         if (!confirmActionWithPin(`delete score "${title}"`)) return;
-
         await db.collection("jee_mock_scores").doc(docId).delete();
     };
 
@@ -1103,15 +1542,10 @@
         ["Pranay", "Pranjal", "Abhigyan"].forEach(name => {
             const tLogin = loginTimestamps[name];
             const tLog = logTimestamps[name];
-            let latest = null;
-
-            if (tLogin && tLog) latest = tLogin > tLog ? tLogin : tLog;
-            else latest = tLogin || tLog;
-
+            let latest = (tLogin && tLog) ? (tLogin > tLog ? tLogin : tLog) : (tLogin || tLog);
             const el = document.getElementById(`lastSeen${name}`);
             if (latest) {
-                const formatted = latest.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-                el.innerText = `🕒 Last seen: ${formatted}`;
+                el.innerText = `🕒 Last seen: ${latest.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
             } else {
                 el.innerText = `🕒 Last seen: Offline`;
             }
@@ -1121,25 +1555,19 @@
     db.collection("jee_presence").onSnapshot(snapshot => {
         snapshot.forEach(doc => {
             const data = doc.data();
-            if (data.lastLogin) {
-                loginTimestamps[doc.id] = data.lastLogin.toDate();
-            }
+            if (data.lastLogin) loginTimestamps[doc.id] = data.lastLogin.toDate();
         });
         updateLastSeenDisplay();
     });
 
-    // Render Card-Style Dark Group Update Feed based on active filter
+    // Render Card-Style Dark Group Update Feed
     function renderFilteredLogs() {
         const container = document.getElementById("feedLogsContainer");
         container.innerHTML = "";
 
         const now = new Date();
-        const todayStart = new Date();
-        todayStart.setHours(0, 0, 0, 0);
-
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(now.getDate() - 7);
-        sevenDaysAgo.setHours(0, 0, 0, 0);
+        const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+        const sevenDaysAgo = new Date(); sevenDaysAgo.setDate(now.getDate() - 7); sevenDaysAgo.setHours(0, 0, 0, 0);
 
         const filtered = cachedStudyLogs.filter(item => {
             if (activeFeedFilter === "today") return item.dateObj >= todayStart;
@@ -1154,7 +1582,6 @@
 
         filtered.slice(0, 35).forEach(item => {
             const { id, student, subject, rawAct, hours, qs, topic, details, dateObj, isMobile } = item;
-
             let subClass = "fb-phy";
             if (subject === "Chemistry") subClass = "fb-chem";
             else if (subject === "Math" || subject === "Mathematics") subClass = "fb-math";
@@ -1169,8 +1596,7 @@
                 ? `<div style="display:flex; gap:6px; margin-top:4px;">
                        <button class="btn-edit" onclick="editOwnLog('${id}', '${student}', '${hours}', '${topicSafe}', '${detailsSafe}', '${qs}')">✏️ Edit</button>
                        <button class="btn-delete" onclick="deleteOwnLog('${id}', '${student}')">🗑️ Delete</button>
-                   </div>`
-                : "";
+                   </div>` : "";
 
             const card = document.createElement("div");
             card.className = "feed-item-card";
@@ -1194,28 +1620,23 @@
         });
     }
 
-    // Render Card-Style Mock Scores Feed
     function renderMockScoresFeed() {
         const container = document.getElementById("feedScoresContainer");
         container.innerHTML = "";
-
         if (cachedMockScores.length === 0) {
             container.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:1.5rem;">No mock test scores logged yet.</div>`;
             return;
         }
-
         cachedMockScores.forEach(item => {
             const { id, student, testTitle, physics, chemistry, math, total, dateObj } = item;
             const dateStr = dateObj.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
             const titleSafe = (testTitle || "").replace(/'/g, "\\'");
             const isOwner = (currentLoggedInUser === student);
-
             const actionHtml = isOwner
                 ? `<div style="display:flex; gap:6px; margin-top:4px;">
                        <button class="btn-edit" onclick="editOwnScore('${id}', '${student}', '${titleSafe}', '${physics}', '${chemistry}', '${math}')">✏️ Edit</button>
                        <button class="btn-delete" onclick="deleteOwnScore('${id}', '${student}', '${titleSafe}')">🗑️ Delete</button>
-                   </div>`
-                : "";
+                   </div>` : "";
 
             const card = document.createElement("div");
             card.className = "feed-item-card";
@@ -1226,9 +1647,7 @@
                     <div class="feed-time-line">📅 ${dateStr}</div>
                 </div>
                 <div class="feed-right">
-                    <div class="feed-badges">
-                        <span class="f-badge fb-score">🏆 ${total} / 300</span>
-                    </div>
+                    <div class="feed-badges"><span class="f-badge fb-score">🏆 ${total} / 300</span></div>
                     ${actionHtml}
                 </div>
             `;
@@ -1236,11 +1655,9 @@
         });
     }
 
-    // Real-time Study Logs, Trio Cards & Weekly Spotlight (Mon - Sun) Updater
+    // Real-time Study Logs Listener
     db.collection("jee_logs").orderBy("timestamp", "desc").onSnapshot(snapshot => {
         const totalSelfStats = { "Pranay": 0, "Pranjal": 0, "Abhigyan": 0 };
-
-        // Start of current week (Monday 00:00:00)
         const startOfWeek = new Date();
         const day = startOfWeek.getDay();
         const diff = (day === 0 ? 6 : day - 1);
@@ -1266,66 +1683,48 @@
             const rawAct = d.activityType || d.activity || "Study";
             const act = rawAct.toLowerCase();
             const dateObj = d.timestamp ? d.timestamp.toDate() : new Date();
-
             const isMobile = act.includes("mobile");
             const isLecture = act.includes("lecture");
 
-            if (!logTimestamps[student]) {
-                logTimestamps[student] = dateObj;
-            }
+            if (!logTimestamps[student]) logTimestamps[student] = dateObj;
+            if (!isMobile && !isLecture) totalSelfStats[student] += hours;
 
-            if (!isMobile && !isLecture) {
-                totalSelfStats[student] += hours;
-            }
-
-            // Weekly Spotlight Calculations (Mon - Sun)
             if (dateObj >= startOfWeek) {
-                if (isMobile) {
-                    weeklyStats[student].screen += hours;
-                } else if (!isLecture) {
+                if (isMobile) weeklyStats[student].screen += hours;
+                else if (!isLecture) {
                     weeklyStats[student].study += hours;
                     weeklyStats[student].qs += qs;
                 }
             }
 
             cachedStudyLogs.push({
-                id: doc.id,
-                student,
-                subject: d.subject || "General",
-                rawAct,
-                hours,
-                qs,
-                topic: d.topic || "General",
-                details: d.details || "",
-                dateObj,
-                isMobile
+                id: doc.id, student, subject: d.subject || "General", rawAct, hours, qs,
+                topic: d.topic || "General", details: d.details || "", dateObj, isMobile
             });
         });
 
-        // Update 3 Clean Trio Cards
+        lastWeeklyStats = weeklyStats;
         ["Pranay", "Pranjal", "Abhigyan"].forEach(name => {
             document.getElementById(`total${name}`).innerText = `${totalSelfStats[name].toFixed(1)} hrs`;
         });
         updateLastSeenDisplay();
+        renderTargetBars();
+        updatePCMBalanceMeter();
 
-        // Update Weekly Spotlight Winners
         const membersList = ["Pranay", "Pranjal", "Abhigyan"];
-
-        let studyLeader = membersList.reduce((a, b) => weeklyStats[a].study >= weeklyStats[b].study ? a : b);
+        const studyLeader = membersList.reduce((a, b) => weeklyStats[a].study >= weeklyStats[b].study ? a : b);
         document.getElementById("spotStudyWinner").innerText = studyLeader;
         document.getElementById("spotStudyVal").innerText = `${weeklyStats[studyLeader].study.toFixed(1)} hrs`;
 
-        let qsLeader = membersList.reduce((a, b) => weeklyStats[a].qs >= weeklyStats[b].qs ? a : b);
+        const qsLeader = membersList.reduce((a, b) => weeklyStats[a].qs >= weeklyStats[b].qs ? a : b);
         document.getElementById("spotQsWinner").innerText = qsLeader;
         document.getElementById("spotQsVal").innerText = `${weeklyStats[qsLeader].qs} Qs`;
 
-        let screenHero = membersList.reduce((a, b) => weeklyStats[a].screen <= weeklyStats[b].screen ? a : b);
+        const screenHero = membersList.reduce((a, b) => weeklyStats[a].screen <= weeklyStats[b].screen ? a : b);
         document.getElementById("spotScreenWinner").innerText = screenHero;
         document.getElementById("spotScreenVal").innerText = `${weeklyStats[screenHero].screen.toFixed(1)} hrs`;
 
-        if (activeFeedFilter !== "scores") {
-            renderFilteredLogs();
-        }
+        if (activeFeedFilter !== "scores") renderFilteredLogs();
     });
 
     // Real-time Mock Scores Listener
@@ -1335,20 +1734,102 @@
             const d = doc.data();
             if (!["Pranay", "Pranjal", "Abhigyan"].includes(d.student)) return;
             cachedMockScores.push({
-                id: doc.id,
-                student: d.student,
-                testTitle: d.testTitle || "Mock Test",
-                physics: d.physics || 0,
-                chemistry: d.chemistry || 0,
-                math: d.math || 0,
-                total: d.total || 0,
-                dateObj: d.timestamp ? d.timestamp.toDate() : new Date()
+                id: doc.id, student: d.student, testTitle: d.testTitle || "Mock Test",
+                physics: d.physics || 0, chemistry: d.chemistry || 0, math: d.math || 0,
+                total: d.total || 0, dateObj: d.timestamp ? d.timestamp.toDate() : new Date()
             });
         });
+        if (activeFeedFilter === "scores") renderMockScoresFeed();
+    });
 
-        if (activeFeedFilter === "scores") {
-            renderMockScoresFeed();
+    // Lecture Checklist Logic (Firebase Synced)
+    let allLecturesCache = [];
+    let activeLecFilter = "All";
+
+    window.addLectureChapter = async function(e) {
+        e.preventDefault();
+        const subject = document.getElementById("lecSub").value;
+        const title = document.getElementById("lecTitle").value.trim();
+        const count = parseInt(document.getElementById("lecCount").value || 1, 10);
+        const link = document.getElementById("lecLink").value.trim();
+
+        try {
+            await db.collection("jee_lectures").add({
+                subject, title, count, link,
+                status: { Pranay: "Pending", Pranjal: "Pending", Abhigyan: "Pending" },
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            document.getElementById("lecTitle").value = "";
+            document.getElementById("lecCount").value = "1";
+            document.getElementById("lecLink").value = "";
+        } catch (err) {
+            alert("Error adding chapter: " + err.message);
         }
+    };
+
+    window.cycleLectureStatus = async function(docId, member) {
+        if (currentLoggedInUser !== member) {
+            alert(`⛔ You can only update your own (${currentLoggedInUser}) lecture status!`);
+            return;
+        }
+        const lec = allLecturesCache.find(item => item.id === docId);
+        if (!lec) return;
+        const current = (lec.status && lec.status[member]) || "Pending";
+        const next = current === "Pending" ? "Done" : current === "Done" ? "Backlog" : "Pending";
+        await db.collection("jee_lectures").doc(docId).update({ [`status.${member}`]: next });
+    };
+
+    window.deleteLectureChapter = async function(docId) {
+        if (confirm("Remove this chapter from checklist?")) {
+            await db.collection("jee_lectures").doc(docId).delete();
+        }
+    };
+
+    window.filterLectureSub = function(sub, btnEl) {
+        activeLecFilter = sub;
+        btnEl.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+        renderLectureChecklist();
+    };
+
+    function renderLectureChecklist() {
+        const tbody = document.getElementById("lectureChecklistBody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        const filtered = allLecturesCache.filter(l => activeLecFilter === "All" || l.subject === activeLecFilter);
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1rem; color:#64748b;">No chapters added yet.</td></tr>`;
+            return;
+        }
+
+        const getBtn = (id, member, st) => {
+            const cls = st === "Done" ? "lec-done" : st === "Backlog" ? "lec-backlog" : "lec-pending";
+            const icon = st === "Done" ? "✅" : st === "Backlog" ? "⚠️" : "⏳";
+            return `<button class="lec-status-btn ${cls}" onclick="cycleLectureStatus('${id}', '${member}')">${icon} ${st}</button>`;
+        };
+
+        filtered.forEach(l => {
+            const st = l.status || { Pranay: "Pending", Pranjal: "Pending", Abhigyan: "Pending" };
+            const linkHtml = l.link ? `<a href="${l.link}" target="_blank" style="color:#2563eb; font-weight:700; text-decoration:none;">🔗 Open</a>` : `<span style="color:#94a3b8;">-</span>`;
+            const tr = document.createElement("tr");
+            tr.style.borderBottom = "1px solid #e2e8f0";
+            tr.innerHTML = `
+                <td style="padding:10px;"><b>${l.subject}</b></td>
+                <td style="padding:10px;"><strong>${l.title}</strong><div style="font-size:0.74rem; color:#64748b;">${l.count} Lecture(s)</div></td>
+                <td style="padding:10px;">${linkHtml}</td>
+                <td style="padding:10px;">${getBtn(l.id, "Pranay", st.Pranay || "Pending")}</td>
+                <td style="padding:10px;">${getBtn(l.id, "Pranjal", st.Pranjal || "Pending")}</td>
+                <td style="padding:10px;">${getBtn(l.id, "Abhigyan", st.Abhigyan || "Pending")}</td>
+                <td style="padding:10px;"><button class="btn-delete" onclick="deleteLectureChapter('${l.id}')">🗑️</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    db.collection("jee_lectures").orderBy("timestamp", "desc").onSnapshot(snapshot => {
+        allLecturesCache = [];
+        snapshot.forEach(doc => allLecturesCache.push({ id: doc.id, ...doc.data() }));
+        renderLectureChecklist();
     });
 </script>
 </body>
